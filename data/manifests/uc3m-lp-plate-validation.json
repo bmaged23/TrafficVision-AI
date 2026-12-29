@@ -1,0 +1,15 @@
+{
+  "purpose": "Plate detector validation only",
+  "source": "https://zenodo.org/records/17152029",
+  "archive_md5": "496e3b5e66b78d231f71d85c0e5e11a3",
+  "archive_partition": "UC3M-LP/train",
+  "validation_image_count": 1579,
+  "excluded_development_id_count": 1,
+  "id_list": "uc3m-lp-plate-validation.txt",
+  "id_list_sha256": "4200b9ddf2421c1f1707ca1aa02c8c5edc2415b037f9926b5884c6f545cb43a3",
+  "holdout_partition": "UC3M-LP/test",
+  "holdout_image_count": 395,
+  "holdout_annotations_read": false,
+  "identity_grouping_verified": false,
+  "preparation_status": "frozen for a provisional detector validation run"
+}

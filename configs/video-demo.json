@@ -1,0 +1,17 @@
+{
+  "_comment": "Defaults for scripts/annotate_traffic_video.py. Use: --config configs/video-demo.json. Command-line options override these values.",
+  "vehicle_conf": 0.6,
+  "plate_conf": 0.2,
+  "stride": 1,
+  "plate_model": "data/staged/models/plate-yolo26n-finetuned-best.pt",
+  "ocr_model": "experiments/m2/ocr-blend-v4e3-a70/model.keras",
+  "plate_voting": true,
+  "vote_window": 60,
+  "plate_on_vehicles": true,
+  "plate_min_width": 8,
+  "ocr_min_width": 25,
+  "min_plate_reads": 3,
+  "plate_min_aspect": 1.0,
+  "plate_max_aspect": 6.0,
+  "plate_min_height_frac": 0.35
+}

@@ -1,0 +1,11 @@
+{
+  "purpose": "E01 vehicle detector validation on the BDD100K mirror",
+  "stage": "validation",
+  "record_count": 10000,
+  "source": "https://huggingface.co/datasets/Hanshiya/bdd100k",
+  "revision": "175c264ae5bf637fff1cea1a2d72a42575e19c15",
+  "source_index_sha256": "1e8853904e2926c434557bb90a36b1638ac03ebb77adfc21f04d821a6a998a09",
+  "image_list": "bdd100k-mirror-validation.txt",
+  "image_list_sha256": "aa37c60898d20fcc4418506b2b08aaa73a7157d39d820100d42445d45a2a7b9c",
+  "official_detection_2020_equivalence_verified": false
+}

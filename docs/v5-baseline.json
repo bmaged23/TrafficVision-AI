@@ -1,0 +1,17 @@
+{
+  "threshold": 0.13802316784858704,
+  "history_weight": 0.55,
+  "max_gap": 2,
+  "max_jump": 0.15,
+  "vehicle_sha256": "432807dbb09ee2f161017fec56e7b67f00079b9b81125c71418e3ec334645df7",
+  "files": {
+    "data/staged/v5/vertical/trial.pt": "7f2715c40036ed44dfc48f6fd718ef15eba7b555e8eb0a957691a83f1e0c0840",
+    "data/staged/v5/vertical/V5-calibration.csv": "dcff3c57c9f7303d428a5b56922994d182e8fed1fd2fd522439934f0711d6d3f",
+    "data/staged/v5/vertical/V5-scaled-decisions.csv": "5b7a618addf6cdbf188853a10472f3a6cf701c8f694e9b99dc11a64c5723c7ed",
+    "trafficvision/v5_temporal.py": "d65b82f5e0f0c331edaef8dcca214329dace8aa7e7cffd565e7afc1aa2a9e3c9",
+    "scripts/v5_train_verifier.py": "2f730b36351661f388340c2a7dd49a5aa5a33351f288223f9752c01658c26dad",
+    "configs/video-demo.json": "dba5e8098a53c6241f9ab48aa49e502e85c352187a58d1166b2da88150e06685",
+    "data/staged/v4/download/plate_v4/weights/best.pt": "db2acf4b28ba7091b53e9236bcaddb510d3803b781f734c7754590c93d2a6eb8",
+    "trafficvision/plate_selection.py": "f541829d3cf18e6b7ad1cc05e63a63628cafafae882dafe04e19211f93f8e7d6"
+  }
+}

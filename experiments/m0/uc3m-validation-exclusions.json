@@ -1,0 +1,11 @@
+{
+  "train_images_screened": 1580,
+  "test_images_screened": 395,
+  "test_annotations_read": false,
+  "exclusions": [
+    {
+      "development_image_id": "01211",
+      "min_distance": 3
+    }
+  ]
+}

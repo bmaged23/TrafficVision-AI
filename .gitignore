@@ -1,0 +1,28 @@
+/data/raw/
+__pycache__/
+/data/staged/
+/.venv/
+
+/.venv-local-gpu/
+
+# local secrets
+.env
+
+# Local runs and private artifacts
+.env.*
+!.env.example
+*.log
+*.keras
+*.pt
+*.pth
+*.onnx
+*.mp4
+*.webp
+*.avif
+*.jsonl
+/input/
+/output/
+/dist/
+/AGENTS.md
+/CHROME-AGENT-README.md
+.pytest_cache/

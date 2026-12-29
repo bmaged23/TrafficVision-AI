@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "baseline": "v5",
+  "recovery": {
+    "threshold": 0.13802316784858704,
+    "history_weight": 0.55,
+    "max_gap": 2,
+    "max_jump": 0.15
+  },
+  "evaluation_evidence": {
+    "data/staged/v5/vertical/V5-calibration.csv": {
+      "sha256": "dcff3c57c9f7303d428a5b56922994d182e8fed1fd2fd522439934f0711d6d3f",
+      "bytes": 271
+    },
+    "data/staged/v5/vertical/V5-scaled-decisions.csv": {
+      "sha256": "5b7a618addf6cdbf188853a10472f3a6cf701c8f694e9b99dc11a64c5723c7ed",
+      "bytes": 155121
+    }
+  },
+  "assets": {
+    "data/staged/vehicle-runs-rfdetr-v1/best_vehicle_rfdetr_medium.pth": {
+      "role": "vehicle detector",
+      "sha256": "432807dbb09ee2f161017fec56e7b67f00079b9b81125c71418e3ec334645df7",
+      "bytes": 137399259
+    },
+    "data/staged/v4/download/plate_v4/weights/best.pt": {
+      "role": "plate detector",
+      "sha256": "0849f46b1af5de46351fc62b65854a2f4e66690be3b6e74ff2d5786c7d067007",
+      "bytes": 10558267
+    },
+    "data/staged/v5/vertical/trial.pt": {
+      "role": "plate verifier",
+      "sha256": "7f2715c40036ed44dfc48f6fd718ef15eba7b555e8eb0a957691a83f1e0c0840",
+      "bytes": 3832107
+    },
+    "experiments/m2/ocr-blend-v4e3-a70/model.keras": {
+      "role": "primary OCR",
+      "sha256": "2c6893a1f81e380b975cc025a06d4c2fd2ebdc7c377e2e769488cbab9e7e6b22",
+      "bytes": 4712466
+    },
+    "experiments/m2/ocr-model/best.keras": {
+      "role": "initialization OCR weights",
+      "sha256": "86b2e32e902eee47567c45f3f2b502c10ceecd7dcb4d45275714c57467ffceba",
+      "bytes": 9782040
+    },
+    "data/staged/ocr-finetune/models/model.yaml": {
+      "role": "initialization OCR architecture",
+      "sha256": "e85d14b22bc6e68652375fa0d78e8e0ae5f69d4cca948962ccd77a79161c0358",
+      "bytes": 1351
+    },
+    "data/staged/ocr-finetune/models/plate.yaml": {
+      "role": "OCR alphabet and preprocessing",
+      "sha256": "0335c74a305173bb6f393efed0fde03cadeaa0b649ed8e19f431016d8232d0a6",
+      "bytes": 1725
+    }
+  },
+  "runtime_source": {
+    "configs/video-demo.json": {
+      "sha256": "dba5e8098a53c6241f9ab48aa49e502e85c352187a58d1166b2da88150e06685",
+      "bytes": 577
+    },
+    "docs/v5-baseline.json": {
+      "sha256": "4253ed5bdfeccf955b88d9a73b06ac62c5cea8cf733ab8e25fb341d82af7ae2a",
+      "bytes": 1093
+    },
+    "scripts/annotate_traffic_v5.py": {
+      "sha256": "b512e12975cac790b58cb34a4b3d745170dd8ccbe644e3abcbbf17941e6fa611",
+      "bytes": 10768
+    },
+    "scripts/annotate_traffic_video.py": {
+      "sha256": "e6338d9f12afa04cd4cdaa8bfeff034716ba99f0112473c2b4985baca778dbfe",
+      "bytes": 14889
+    },
+    "scripts/v5_train_verifier.py": {
+      "sha256": "2f730b36351661f388340c2a7dd49a5aa5a33351f288223f9752c01658c26dad",
+      "bytes": 7209
+    },
+    "trafficvision/overlay.py": {
+      "sha256": "48542f6d85c2ee8739bf555917c16aa0e1717bca50285b3929d590577c5b9f6a",
+      "bytes": 3912
+    },
+    "trafficvision/plate_ocr.py": {
+      "sha256": "2627e8c5398a705d92d6f6fe7ca675048eeb6e3c7b142cc933d2382e31f0bc82",
+      "bytes": 4542
+    },
+    "trafficvision/plate_selection.py": {
+      "sha256": "f541829d3cf18e6b7ad1cc05e63a63628cafafae882dafe04e19211f93f8e7d6",
+      "bytes": 2312
+    },
+    "trafficvision/v5_recovery.py": {
+      "sha256": "02829408ea20a204dc3960efa8796af187a488adbb9cb9941095b0b1a2f0c3ad",
+      "bytes": 4586
+    },
+    "trafficvision/v5_temporal.py": {
+      "sha256": "d65b82f5e0f0c331edaef8dcca214329dace8aa7e7cffd565e7afc1aa2a9e3c9",
+      "bytes": 2372
+    }
+  }
+}

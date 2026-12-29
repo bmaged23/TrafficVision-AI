@@ -1,0 +1,10 @@
+# Reuse the released CUDA libraries and seven verified inference assets.
+FROM bmaged23/trafficvision@sha256:e15f32105e300c2dc2baf1f67e4bae65c895cc68624436f80dd29b4a992d57a0
+WORKDIR /app
+COPY scripts/annotate_traffic_v5.py scripts/annotate_traffic_video.py scripts/v5_train_verifier.py scripts/
+COPY scripts/release/v5_artifacts.py scripts/release/
+COPY trafficvision/*.py trafficvision/
+COPY configs/video-demo.json configs/
+COPY docs/v5-baseline.json docs/
+COPY release/v5-public.json release/v5-manifest.json
+RUN --network=none python scripts/release/v5_artifacts.py verify && python scripts/annotate_traffic_v5.py --help
