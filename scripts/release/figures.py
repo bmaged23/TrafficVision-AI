@@ -133,7 +133,7 @@ def diagram(name, title, subtitle, rows):
             parts.append(box(x,y,width,60,head,detail,
                              ("#ddedff","#fff0e5","#dafbe1")[r] if final else "#f6f8fa",
                              color if final else LINE))
-            parts.append(f'<path class="meter" d="M{x+9} {y+55}h{width-18}" stroke="{color}" stroke-width="3" stroke-linecap="round"/></g>')
+            parts.append('</g>')
     save(name, title, subtitle, parts, 78+100*len(rows))
 
 

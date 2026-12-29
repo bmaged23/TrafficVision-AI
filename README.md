@@ -98,6 +98,8 @@ These defaults apply to the shipped V5 command. Each confidence score belongs to
 
 ## Training
 
+[Training and evaluation code](training/README.md) · [Dataset names and sources](training/README.md#dataset-sources) · [Model selection tables](docs/evaluation/README.md#model-selection)
+
 The four components were trained separately. The plate detector learns **where** to look. The verifier learns **which crops** resemble a real plate, including difficult negatives such as empty mounts and vertical grilles.
 
 | Component | Training input | Key settings |

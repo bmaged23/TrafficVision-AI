@@ -1,5 +1,7 @@
 # Fine-tuning
 
+[Code, dataset links and reproduction steps](../../training/README.md)
+
 V5 adds a binary MobileNetV3-small verifier to the existing vehicle detection, V4 plate proposals and OCR stack. Its training unit is a plate candidate crop. The frozen vertical model uses an ImageNet-pretrained feature extractor and a two-class linear head. Its runtime cutoff was selected on grouped US development crops after training. See [evaluation](../evaluation/README.md) for the held-out retention comparison.
 
 [Start with your own data](#reproduction-scope) · [Detector training](#4-train-a-candidate-plate-detector) · [Calibration](#5-fit-and-calibrate-the-verifier) · [OCR adaptation](#6-adapt-the-ocr-reader)
@@ -148,7 +150,7 @@ The [historical calibration script](../../scripts/v5_calibrate.py) expects `data
 
 The CCT-S run used 64 × 128 RGB crops, ten character slots and a Latin alphanumeric vocabulary plus padding. The training mixture was about 31% real, 57% synthetic and 12% Chinese plates with the province character removed. Train on transcriptions with a consistent alphabet, keep augmented copies grouped and evaluate exact strings per identity as well as per crop.
 
-The original schedule used three epochs, learning rate 0.0001, plate-only loss and EMA weights. The deployed model blends compatible weight tensors from epoch three (70%) and the original model (30%). Evaluate the unmodified model, adapted model and blend separately on local and external plates. The [OCR card](../model-cards/plate-ocr-cct-s.md) documents the external-set tradeoffs. The original OCR training job and synthetic generator are not included here.
+The original schedule used three epochs, learning rate 0.0001, plate-only loss and EMA weights. The deployed model blends compatible weight tensors from epoch three (70%) and the original model (30%). Evaluate the unmodified model, adapted model and blend separately on local and external plates. The [OCR card](../model-cards/plate-ocr-cct-s.md) documents the external-set tradeoffs. The [reproduction guide](../../training/README.md) includes the original synthetic generator and a reconstructed training launcher.
 
 ### 7. Decide whether to deploy
 
