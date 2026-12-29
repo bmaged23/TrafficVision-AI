@@ -91,7 +91,7 @@ The public image includes seven inference assets. The V4 detector uses the metad
 
 ![35,964 frames in 1 hour 45 minutes 16 seconds with two Tesla T4 workers, including rendering.](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/performance.svg)
 
-The 4K benchmark processed ten one-minute segments in parallel across two T4s. The video plays at normal speed, while processing ran at about 5.7 fps combined. The Kaggle renderer used NVENC. The packaged CLI processes one input per invocation with libx264. Its timing and overlays can differ.
+The 4K benchmark processed ten one-minute segments in parallel across two T4s. The video plays at normal speed, while processing ran at about 5.7 fps combined. The dual-worker renderer used NVENC. The packaged CLI processes one input per invocation with libx264. Its timing and overlays can differ.
 
 ## CI/CD
 
@@ -101,13 +101,4 @@ The [workflow](https://github.com/bmaged23/TrafficVision-AI/blob/master/.github/
 
 ## Limitations
 
-The visual review sampled 600 thumbnails at one-second intervals and inspected 15 cases more closely. It was a qualitative audit of the ten-minute run.
-
-- **Text on vehicles can look like a plate.** At 09:59 the rear of a truck shows the company name as its voted plate. The last minute contained 1,246 raw readings of that word on one track. Voting can reinforce a persistent mistake.
-- A plate may disappear under glare or occlusion. Boxes below 25 pixels wide are excluded from OCR. The verifier cannot recover a plate the detector never proposed.
-- IDs are local to each clip. Crowded scenes can cause overlapping labels or track changes. The model cannot establish vehicle ownership or identity.
-- The 4K run was offline. The measured throughput falls below the 59.94 fps source rate.
-
-## Data and license
-
-The demo contains visible vehicle plates. Use footage you have permission to process and restrict access to OCR logs. The repository does not grant redistribution rights to third-party footage, datasets or weights. Review each model card and the [release checklist](https://github.com/bmaged23/TrafficVision-AI/blob/master/release/README.md) before deployment. Research use only while licensing is under review.
+This is an offline video pipeline. The verifier can reject real plates under glare or occlusion, and voting can reinforce repeated OCR mistakes. Check predictions before relying on them. Review the [project documentation](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/README.md) for evaluation criteria and usage restrictions.
