@@ -55,3 +55,12 @@ for card in cards:
     if not (assets / "LICENSE.md").is_file():
         raise SystemExit(f"Missing terms for {card.name}")
 print(f"Verified {len(cards)} model cards, licenses and diagrams")
+
+docker_page = (root / "docker/README.md").read_text()
+badges = sorted((root / "docker/badges").glob("*.svg"))
+if len(badges) != 8:
+    raise SystemExit("Expected eight Docker Hub badge links")
+for badge in badges:
+    ET.parse(badge)
+    if f"/docker/badges/{badge.name})](https://" not in docker_page:
+        raise SystemExit(f"Missing Docker Hub destination for {badge.name}")

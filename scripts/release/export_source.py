@@ -10,7 +10,7 @@ PATTERNS = [
     "LICENSE", "NOTICE.md", "release/huggingface/assets/*/*",
     "release/huggingface/cards/*.md", "release/huggingface/PLATE-MODELS.md",
     "README.md", "Makefile", "Dockerfile", ".dockerignore", ".gitignore",
-    "pyproject.toml", "uv.lock", "docker/README.md", "docker/requirements-v5.txt",
+    "pyproject.toml", "uv.lock", "docker/badges/*.svg", "docker/README.md", "docker/requirements-v5.txt",
     "release/README.md", "release/huggingface/README.md", "release/v5-manifest.json",
     "docs/*.md", "docs/*/README.md", "docs/model-cards/*.md", "docs/assets/*.svg",
     "docs/v5-baseline.json", "configs/video-demo.json", "trafficvision/*.py",
