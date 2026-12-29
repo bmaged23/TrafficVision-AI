@@ -6,11 +6,7 @@
 
 [![CI](https://github.com/bmaged23/TrafficVision-AI/actions/workflows/trafficvision.yml/badge.svg)](https://github.com/bmaged23/TrafficVision-AI/actions/workflows/trafficvision.yml) [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://github.com/bmaged23/TrafficVision-AI#api) [![PyTorch](https://img.shields.io/badge/PyTorch-training-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/) [![CUDA](https://img.shields.io/badge/CUDA-GPU-76B900?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-zone) [![Docker%20Hub](https://img.shields.io/badge/Docker%20Hub-bmaged23%2Ftrafficvision-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/bmaged23/trafficvision) [![License](https://img.shields.io/badge/License-AGPL--3.0-238636?logo=gnu&logoColor=white)](https://github.com/bmaged23/TrafficVision-AI/blob/master/LICENSE)
 
-[![bola23/trafficvision-vehicle-rfdetr-medium](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Ftrafficvision--vehicle--rfdetr--medium-FFD21E)](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium) [![bola23/yolo26n-plate-detection](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Fyolo26n--plate--detection-FFD21E)](https://huggingface.co/bola23/yolo26n-plate-detection)
-
-[![bola23/mobilenetv3-small-plate-verification](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Fmobilenetv3--small--plate--verification-FFD21E)](https://huggingface.co/bola23/mobilenetv3-small-plate-verification) [![bola23/trafficvision-plate-ocr-cct-s](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Ftrafficvision--plate--ocr--cct--s-FFD21E)](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s)
-
-[![bola23/trafficvision-plate-v5](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Ftrafficvision--plate--v5-FFD21E)](https://huggingface.co/bola23/trafficvision-plate-v5)
+[![Vehicles · RF-DETR-M](https://img.shields.io/badge/%F0%9F%A4%97%20Vehicles-RF--DETR--M-FFD21E)](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium) [![Plates · YOLO26n](https://img.shields.io/badge/%F0%9F%A4%97%20Plates-YOLO26n-FFD21E)](https://huggingface.co/bola23/yolo26n-plate-detection) [![Verify · MobileNetV3](https://img.shields.io/badge/%F0%9F%A4%97%20Verify-MobileNetV3-FFD21E)](https://huggingface.co/bola23/mobilenetv3-small-plate-verification) [![OCR · CCT-S](https://img.shields.io/badge/%F0%9F%A4%97%20OCR-CCT--S-FFD21E)](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s)
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/media/trafficvision-v1.avif"><img src="docs/media/trafficvision-v1.avif" width="800" alt="Three-minute Full HD loop of vehicle IDs, detected plates and OCR readings across nine traffic scenes"></a>
@@ -156,6 +152,8 @@ A decision flip occurs when the same track changes between keep and reject in ad
 | Vote within each track | Reduces isolated OCR mistakes | Repeated errors can dominate the vote |
 
 ## Frozen models
+
+V5 uses **one plate detector**. YOLO26n V4 proposes boxes, MobileNetV3-Small verifies each selected crop and CCT-S reads the text. The [V5 plate bundle](https://huggingface.co/bola23/trafficvision-plate-v5) contains the same detector and verifier listed below.
 
 | Stage | Source | Status |
 | --- | --- | --- |
