@@ -41,10 +41,10 @@ In the demo, match the ID above a vehicle to the same ID in the right-hand panel
 
 | Goal | Sections |
 | --- | --- |
-| Understand the pipeline | [Architecture](#architecture) · [Design decisions](#design-decisions) · [Models](#frozen-models) |
+| Understand the pipeline | [Architecture](#architecture) · [Models](#frozen-models) · [Configuration and inference thresholds](#configuration) · [Design decisions](#design-decisions) |
 | Review the evidence | [Training](#training) · [Evaluation](#evaluation) · [Performance](#performance) |
-| Process a video | [Quick start](#quick-start) · [Docker](#docker) · [Python API](#api) · [Configuration](#configuration) · [Troubleshooting](#troubleshooting) |
-| Work with the source | [Repository structure](#repository-structure) · [Develop and reproduce](#develop-and-reproduce) · [Engineering](#engineering) · [CI/CD](#cicd) · [License](#license-and-attribution) |
+| Process a video | [Quick start](#quick-start) · [Docker](#docker) · [Python API](#api) · [Troubleshooting](#troubleshooting) |
+| Work with the source | [Repository structure](#repository-structure) · [Develop and reproduce](#develop-and-reproduce) · [CI/CD](#cicd) · [License](#license-and-attribution) |
 
 ## Architecture
 
@@ -53,15 +53,6 @@ In the demo, match the ID above a vehicle to the same ID in the right-hand panel
 **Detection and tracking.** RF-DETR Medium finds vehicles. ByteTrack gives each one a local ID. YOLO26n searches each vehicle crop, and MobileNetV3-Small scores the proposed plate regions.
 
 **Verification and recognition.** V5 compares proposals on the same track and can look ahead eight frames. CCT-S reads eligible crops at least 25 pixels wide. A box can appear before its text. [Pipeline details](docs/pipeline/README.md)
-
-## Design decisions
-
-| Decision | Benefit | Cost |
-| --- | --- | --- |
-| Detect plates inside vehicle crops | Preserves small details and links boxes to IDs | A missed vehicle can hide its plate |
-| Verify proposals before OCR | Filters distracting vehicle features | The verifier can reject real plates |
-| Recover short gaps from nearby frames | Reduces flicker | Requires buffering and adds delay |
-| Vote within each track | Reduces isolated OCR mistakes | Repeated errors can dominate the vote |
 
 ## Frozen models
 
@@ -75,6 +66,33 @@ V5 uses **one plate detector**. YOLO26n V4 proposes boxes, MobileNetV3-Small ver
 | Recognition | [CCT-S](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s) | Public model.keras matches the frozen blend |
 
 The public image includes seven inference assets. The V4 detector uses the metadata-stripped export with the same 708 tensors as the frozen detector. The original research checkpoint has a different file hash.
+
+## Configuration
+
+These defaults apply to the shipped V5 command. Each confidence score belongs to a different stage.
+
+| Stage | Default | What it controls |
+| --- | --- | --- |
+| Video | Every frame, source dimensions and FPS | No frame skipping. The output is silent H.264. |
+| RF-DETR + ByteTrack | 0.60 new track, 0.30 association floor | Existing IDs can survive a weaker detection. |
+| YOLO26n V4 | 640 px, confidence 0.20 | Propose plates inside each vehicle crop. |
+| Geometry | At least 8 px wide, aspect ratio 1–6 | Keep at most one valid candidate per vehicle. |
+| MobileNetV3-Small | 96 × 160 RGB, threshold ≈ 0.1380 | Filter plate lookalikes before OCR. |
+| Temporal recovery | 55% history weight, 8-frame lookahead | Recover short gaps from consistent neighbors. |
+| CCT-S and voting | 25 px minimum width, 16-frame batches, 3 reads | Weight character votes by plate width. |
+
+**Which file controls inference?** V5 reads geometry and detection thresholds from [video-demo.json](configs/video-demo.json), its verifier cutoff from [v5-baseline.json](docs/v5-baseline.json) and model paths from the [V5 command](scripts/annotate_traffic_v5.py). The shared JSON lists an earlier detector. V5 loads the V4 weights unless you pass `--plate-model`.
+
+[Configuration guide · every CLI override and a worked example changing the OCR gate →](docs/configuration/README.md)
+
+## Design decisions
+
+| Decision | Benefit | Cost |
+| --- | --- | --- |
+| Detect plates inside vehicle crops | Preserves small details and links boxes to IDs | A missed vehicle can hide its plate |
+| Verify proposals before OCR | Filters distracting vehicle features | The verifier can reject real plates |
+| Recover short gaps from nearby frames | Reduces flicker | Requires buffering and adds delay |
+| Vote within each track | Reduces isolated OCR mistakes | Repeated errors can dominate the vote |
 
 ## Training
 
@@ -183,24 +201,6 @@ The call returns the absolute output path and refuses to overwrite an existing d
 
 [API guide · parameters, CSV schema, errors and batch jobs →](docs/api/README.md)
 
-## Configuration
-
-These defaults apply to the shipped V5 command. Each confidence score belongs to a different stage.
-
-| Stage | Default | What it controls |
-| --- | --- | --- |
-| Video | Every frame, source dimensions and FPS | No frame skipping. The output is silent H.264. |
-| RF-DETR + ByteTrack | 0.60 new track, 0.30 association floor | Existing IDs can survive a weaker detection. |
-| YOLO26n V4 | 640 px, confidence 0.20 | Propose plates inside each vehicle crop. |
-| Geometry | At least 8 px wide, aspect ratio 1–6 | Keep at most one valid candidate per vehicle. |
-| MobileNetV3-Small | 96 × 160 RGB, threshold ≈ 0.1380 | Filter plate lookalikes before OCR. |
-| Temporal recovery | 55% history weight, 8-frame lookahead | Recover short gaps from consistent neighbors. |
-| CCT-S and voting | 25 px minimum width, 16-frame batches, 3 reads | Weight character votes by plate width. |
-
-**Which file controls inference?** V5 reads geometry and detection thresholds from [video-demo.json](configs/video-demo.json), its verifier cutoff from [v5-baseline.json](docs/v5-baseline.json) and model paths from the [V5 command](scripts/annotate_traffic_v5.py). The shared JSON lists an earlier detector. V5 loads the V4 weights unless you pass `--plate-model`.
-
-[Configuration guide · every CLI override and a worked example changing the OCR gate →](docs/configuration/README.md)
-
 ## Troubleshooting
 
 | Symptom | First check |
@@ -230,7 +230,9 @@ These defaults apply to the shipped V5 command. Each confidence score belongs to
 3. Follow the [fine-tuning guide](docs/fine-tuning/README.md) to prepare crops, train a verifier and calibrate on development identities.
 4. Compare candidates on fixed proposals and labeled vehicles. Regenerate the charts with `python scripts/release/figures.py`.
 
-## Engineering
+<a id="engineering"></a>
+
+### Checkpoint manifests
 
 The [public manifest](release/v5-public.json) records the packaged checkpoints. The [research manifest](release/v5-manifest.json) preserves the original detector hash for reproducibility. Use the manifest that corresponds to your artifacts.
 
