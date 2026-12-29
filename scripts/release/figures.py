@@ -19,7 +19,7 @@ text{{font-family:{FONT};fill:{INK}}}
 .l{{font-size:13px}} .v{{font-size:12.5px;font-weight:600}} .a{{font-size:11.5px;fill:{INK2}}}
 .grow{{transform-box:fill-box;transform-origin:left center;\
 animation:grow {LOOP}s cubic-bezier(.2,.7,.2,1) infinite both}}
-@keyframes grow{{0%{{transform:scaleX(.08)}}14%,100%{{transform:scaleX(1)}}}}
+@keyframes grow{{0%{{transform:scaleX(.08)}}24%,100%{{transform:scaleX(1)}}}}
 .fade{{animation:fade {LOOP}s ease infinite both}}
 @keyframes fade{{0%,12%{{opacity:.82}}20%,100%{{opacity:1}}}}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
@@ -73,6 +73,17 @@ def flow(path_id: str, d: str, dur: float, begin: float = 0, color: str = BLUE, 
 
 def save(name, title, caption, body, height):
     css = """
+    .tile{transform-origin:center;transform-box:fill-box;animation:pop 7s ease-in-out infinite}
+    @keyframes pop{0%,20%,100%{transform:translateY(0)}10%{transform:translateY(-5px)}}
+    .stage{transform-box:fill-box;transform-origin:center;animation:lift var(--period) ease-in-out var(--delay) infinite}
+    .stage rect{animation:light var(--period) ease-in-out var(--delay) infinite}
+    .stage .l{animation:focus var(--period) ease-in-out var(--delay) infinite}
+    .meter{transform-box:fill-box;transform-origin:left;animation:load var(--period) linear var(--delay) infinite}
+    @keyframes lift{0%,22%,100%{transform:translateY(0)}8%,15%{transform:translateY(-5px)}}
+    @keyframes light{0%,22%,100%{stroke-width:1.3}7%,16%{fill:var(--tint);stroke:var(--accent);stroke-width:2.5}}
+    @keyframes focus{8%,16%{fill:var(--accent)}}
+    @keyframes load{0%{transform:scaleX(0);opacity:1}16%{transform:scaleX(1);opacity:1}22%,100%{transform:scaleX(1);opacity:0}}
+    @media(prefers-reduced-motion:reduce){.meter{display:none}}
     .dash{animation:move 1.5s linear infinite}
     @keyframes move{to{stroke-dashoffset:-32}}
     @media(prefers-reduced-motion:reduce){circle{display:none}}
@@ -92,7 +103,7 @@ def tiles():
     blocks = []
     for i, (value, label, detail) in enumerate(facts):
         x = 24 + 184 * i
-        blocks.append(f"""<g class="fade"{stagger(i)}>
+        blocks.append(f"""<g class="fade tile"{stagger(i,.38)}>
         <rect x="{x}" y="72" width="176" height="90" rx="8" fill="#f6f8fa" stroke="{LINE}"/>
         <text x="{x+12}" y="104" style="fill:{BLUE};font-size:24px;font-weight:700">{value}</text>
         <text x="{x+12}" y="127" class="v">{label}</text>
@@ -102,6 +113,8 @@ def tiles():
 
 def diagram(name, title, subtitle, rows):
     parts = []
+    period = sum(len(nodes) for _,nodes in rows) * .72 + 1
+    step = 0
     for r, (label, nodes) in enumerate(rows):
         y = 98 + 100*r
         parts.append(f'<text x="24" y="{y-11}" class="v">{label}</text>')
@@ -114,9 +127,13 @@ def diagram(name, title, subtitle, rows):
                 parts.append(flow(f"p{r}_{j}", f"M{x-gap} {y+30}h{gap-5}", 1.8, j*.25, color))
                 parts.append(f'<path fill="{color}" d="M{x-9} {y+25}l8 5-8 5Z"/>')
             final = j == len(nodes)-1
+            tint = ("#ddedff","#fff0e5","#dafbe1")[r]
+            parts.append(f'<g class="stage" style="--delay:{step*.72:.2f}s;--period:{period:.2f}s;--accent:{color};--tint:{tint}">')
+            step += 1
             parts.append(box(x,y,width,60,head,detail,
                              ("#ddedff","#fff0e5","#dafbe1")[r] if final else "#f6f8fa",
                              color if final else LINE))
+            parts.append(f'<path class="meter" d="M{x+9} {y+55}h{width-18}" stroke="{color}" stroke-width="3" stroke-linecap="round"/></g>')
     save(name, title, subtitle, parts, 78+100*len(rows))
 
 
@@ -133,7 +150,7 @@ def comparison(name, title, subtitle, rows, maximum, legend):
             w = value/maximum*624
             top = y+22*k
             parts.append(f'<rect class="grow" x="214" y="{top}" width="{w:.2f}" height="16" '
-                         f'rx="4" fill="{(GREY,BLUE)[k]}"{stagger(i)}/>'
+                         f'rx="4" fill="{(GREY,BLUE)[k]}"{stagger(i,.28)}/>'
                          f'<text class="v fade" x="{223+w:.2f}" y="{top+13}">{value:,}</text>')
     save(name, title, subtitle, parts, 108+64*len(rows))
 

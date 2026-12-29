@@ -47,3 +47,14 @@ Calibration expects `data/staged/v5/us/`, `minute.jsonl`, the pilot, expanded an
 Keep clips, related sequences and identities together when splitting data. Freeze the checkpoint and thresholds before evaluating a new camera or clip. Review original frames independently and record empty reviewed frames. Record full-resolution plate boxes and stable anonymous vehicle IDs. The [plate video benchmark](../../scripts/plate_video_benchmark.py) documents the labeled JSONL schema and reports one-to-one matching at IoU 0.5 and visible-track recall when given compatible candidate JSONL and `--labels`. The V5 annotator CSV holds accepted boxes only and uses a different schema.
 
 Report box precision and recall with raw TP, FP and FN counts. For OCR, distinguish exact match on reference crops from exact match on matched pipeline detections, and count detector misses when reporting end-to-end plate reading. Report the oriented subset, readability criteria and denominators alongside any metric. Earlier experiments and dataset audits are indexed in [project status](../STATUS.md).
+
+## Field observations
+
+The visual review sampled 600 thumbnails at one-second intervals and inspected 15 cases more closely. It was a qualitative audit of the ten-minute run.
+
+- **Text on vehicles can look like a plate.** At 09:59 the rear of a truck shows the company name as its voted plate. The last minute contained 1,246 raw readings of that word on one track. Voting can reinforce a persistent mistake.
+- A plate may disappear under glare or occlusion. Boxes below 25 pixels wide are excluded from OCR. The verifier cannot recover a plate the detector never proposed.
+- IDs are local to each clip. Crowded scenes can cause overlapping labels or track changes. The model cannot establish vehicle ownership or identity.
+- The 4K run was offline. The measured throughput falls below the 59.94 fps source rate.
+
+Use footage you have permission to process. Keep raw plate logs private and verify readings before using them to make decisions.

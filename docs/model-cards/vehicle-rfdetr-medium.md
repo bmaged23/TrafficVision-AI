@@ -1,23 +1,34 @@
 ---
 license: other
-license_name: non-commercial-research-only
-license_link: https://github.com/bmaged23/TrafficVision-AI
+license_name: cc-by-4.0-contributions
+license_link: LICENSE.md
 pipeline_tag: object-detection
 tags:
-  - object-detection
-  - rf-detr
-  - vehicle-detection
-  - traffic
-  - beta
-base_model: roboflow/rf-detr
+- computer-vision
+- vehicle-detection
+- rf-detr
+base_model: Roboflow/rf-detr-medium
 ---
 
-# TrafficVision vehicle detector: RF-DETR Medium (beta)
+<div align="center">
 
-> **Public beta.** Numbers come from a development evaluation and are not a confirmatory benchmark. The licence is under review. Use for non-commercial research only.
+# RF-DETR Medium · Vehicle detection
 
-Detects five road-user classes in traffic video and photos: `bicycle`, `car`, `motorcycle`, `bus`, `truck`.
-It is the vehicle detector of [TrafficVision AI](https://github.com/bmaged23/TrafficVision-AI), where it feeds a licence-plate reading pipeline.
+**Detect bicycles, cars, motorcycles, buses and trucks in a road image.**
+
+[![bola23/trafficvision-vehicle-rfdetr-medium](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Ftrafficvision--vehicle--rfdetr--medium-FFD21E)](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium)
+
+[Files and versions](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium/tree/main) · [Inference](#usage) · [Results](#results) · [License](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium/blob/main/LICENSE.md)
+
+
+
+</div>
+
+## Architecture
+
+![RF-DETR Medium · Vehicle detection inference stages](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium/resolve/main/assets/architecture.svg)
+
+The [RF-DETR](https://github.com/roboflow/rf-detr) encoder extracts visual features. The decoder refines object queries, then predicts class scores and bounding boxes. IDs 0–4 map to bicycle, car, motorcycle, bus and truck.
 
 | | |
 |---|---|
@@ -28,47 +39,48 @@ It is the vehicle detector of [TrafficVision AI](https://github.com/bmaged23/Tra
 | File | `best_vehicle_rfdetr_medium.pth`, 137,399,259 bytes |
 | SHA-256 | `432807dbb09ee2f161017fec56e7b67f00079b9b81125c71418e3ec334645df7` |
 
-## Training
+### Training
 
 - Data: a class-balanced combination of BDD100K, COCO, MIO-TCD, nuImages, Objects365 and Open Images (74,480 training images per epoch, 3,876 validation and 7,114 test images).
 - Whole training set, 4 epochs, two Tesla T4 GPUs, 8 h 29 min. The saved checkpoint is the best epoch by validation score (EMA weights).
-- Several sources carry non-commercial terms (for example MIO-TCD and nuImages), so the model is for non-commercial research use with attribution. Per-source licences have not been fully audited.
+
 
 ## Results
 
-Test split, 7,114 images, one scorer for every model (pycocotools; recall and false alarms at confidence 0.25 and IoU 0.5):
+![7,114 test images · scores in percent · vehicle recall at confidence 0.25 and IoU 0.50](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium/resolve/main/assets/results.svg)
 
-| Model | 5-class mAP50-95 | Any-vehicle mAP50-95 | Any-vehicle recall | T4 latency, batch 1 |
-|---|---|---|---|---|
-| YOLO26m, COCO-pretrained | 0.360 | 0.431 | 61.6% | 19.6 ms |
-| **This model** | **0.627** | **0.562** | **85.0%** | 118.4 ms |
+**Five-class mAP improved by 7.4 percentage points.** The same scorer merged cars, buses and trucks for the vehicle metrics. At 0.25 confidence, vehicle recall gained 13 points and false alarms increased from 15,552 to 18,197. T4 batch-one latency rose from 52.7 to 118.4 ms in these runs.
 
-Per class AP50-95: car 0.536, bus 0.749, truck 0.602. Any-vehicle merges car, bus and truck.
+| RF-DETR Medium | Five-class mAP50–95 | Car AP | Bus AP | Truck AP |
+| --- | ---: | ---: | ---: | ---: |
+| COCO pretrained | 55.3% | 43.9% | 67.0% | 53.9% |
+| Fine-tuned | 62.7% | 53.6% | 74.9% | 60.2% |
 
-BDD100K-only check (2,000 images, laptop GTX 1660 Ti, 960 px, same scorer):
+### Choosing an operating point
 
-| Model | 5-class mAP50-95 | Any-vehicle recall at 0.25 | Latency |
-|---|---|---|---|
-| YOLO26n pretrained | 21.0% | 45.9% | 18.4 ms |
-| YOLO26x pretrained | 34.5% | 61.8% | 86.3 ms |
-| YOLO26n fine-tuned (earlier pilot) | 25.0% | 70.2% | 18.3 ms |
-| RF-DETR Medium pretrained (960 px) | 37.7% | 73.0% | 130.3 ms |
-| **This model** | **38.3%** | **81.9%** | 132.9 ms |
-
-### Choosing a confidence threshold
-
-The model gives many low-confidence boxes, so 0.25 produces many false alarms. Any-vehicle recall and false alarms on the 2,000 BDD images:
+On a separate 2,000-image BDD100K evaluation, recall rose from 73.0% to 81.9% at 0.25. Raising the cutoff reduces both false alarms and recall. Start at 0.60 for conservative detections and validate on your own images.
 
 | Confidence | Recall | False alarms |
 |---|---|---|
 | 0.25 | 81.9% | 10,909 |
 | 0.4 | 72.0% | 2,921 |
 | 0.5 | 64.5% | 1,295 |
-| **0.6 (project default)** | 56.4% | 533 |
+| **0.6 (example)** | 56.4% | 533 |
 
-At every matched false-alarm level it finds more vehicles than the YOLO26 models tested, by 3 to 6 points. Some "false alarms" are real vehicles that BDD never labelled.
+## Download
+
+The following command downloads the [files for this example](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium/tree/18776c6a2a73db4404f4c4efb70bb1169bdf1d35) into the current directory using a pinned revision.
+
+```bash
+python -m pip install -U huggingface_hub
+hf download bola23/trafficvision-vehicle-rfdetr-medium \
+  best_vehicle_rfdetr_medium.pth \
+  --revision 18776c6a2a73db4404f4c4efb70bb1169bdf1d35 --local-dir .
+```
 
 ## Usage
+
+Place a traffic frame named `frame.jpg` in the working directory. The example prints the class, confidence and bounding box for each detection.
 
 ```python
 from PIL import Image
@@ -80,9 +92,10 @@ for box, cls, score in zip(det.xyxy, det.class_id, det.confidence):
     print(["bicycle", "car", "motorcycle", "bus", "truck"][int(cls)], float(score), box)
 ```
 
-## Limitations
+## License and attribution
 
-- About 6 times slower than YOLO26m (about 130 ms per image on a GTX 1660 Ti); not real-time on small GPUs.
-- Weakest on bicycles and motorcycles (BDD: recall 48% and 54% at 0.25) and on very small, distant vehicles.
-- Labels in the training and test sources are incomplete, so measured precision is pessimistic.
-- Beta: not evaluated on independent scenes, other countries or night footage beyond what the sources contain.
+Bola Maged licenses the original fine-tuning contributions under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). When sharing, credit the author, link this card and the license, and describe changes.
+
+Training used sources with non-commercial terms, including [nuImages](https://www.nuscenes.org/nuimages) and MIO-TCD. Verify permissions before commercial use. These grants cover only rights held by the author. Training images and third-party components retain their own terms.
+
+Suggested credit: **Bola Maged**, [RF-DETR Medium · Vehicle detection](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium).

@@ -4,17 +4,13 @@
 
 **Track vehicles through traffic, find their plates and combine readings across frames.**
 
-[![CI](https://github.com/bmaged23/TrafficVision-AI/actions/workflows/trafficvision.yml/badge.svg)](https://github.com/bmaged23/TrafficVision-AI/actions/workflows/trafficvision.yml)
-![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-training-EE4C2C?logo=pytorch&logoColor=white)
-![CUDA](https://img.shields.io/badge/CUDA-GPU-76B900?logo=nvidia&logoColor=white)
-[![Docker Hub](https://img.shields.io/badge/Docker_Hub-bmaged23%2Ftrafficvision-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/bmaged23/trafficvision)
-[![V5](https://img.shields.io/badge/V5-frozen_manifest-1a7f37)](release/v5-public.json)
+[![CI](https://github.com/bmaged23/TrafficVision-AI/actions/workflows/trafficvision.yml/badge.svg)](https://github.com/bmaged23/TrafficVision-AI/actions/workflows/trafficvision.yml) [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://github.com/bmaged23/TrafficVision-AI#api) [![PyTorch](https://img.shields.io/badge/PyTorch-training-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/) [![CUDA](https://img.shields.io/badge/CUDA-GPU-76B900?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-zone) [![Docker%20Hub](https://img.shields.io/badge/Docker%20Hub-bmaged23%2Ftrafficvision-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/bmaged23/trafficvision) [![License](https://img.shields.io/badge/License-AGPL--3.0-238636?logo=gnu&logoColor=white)](https://github.com/bmaged23/TrafficVision-AI/blob/master/LICENSE)
 
-[![RF-DETR-M](https://img.shields.io/badge/Hugging_Face-RF--DETR--M-ffcf54)](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium)
-[![YOLO26n](https://img.shields.io/badge/Hugging_Face-YOLO26n-ffcf54)](https://huggingface.co/bola23/yolo26n-plate-detection)
-[![MobileNetV3-Small](https://img.shields.io/badge/Hugging_Face-MobileNetV3--Small-ffcf54)](https://huggingface.co/bola23/mobilenetv3-small-plate-verification)
-[![CCT-S](https://img.shields.io/badge/Hugging_Face-CCT--S-ffcf54)](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s)
+[![bola23/trafficvision-vehicle-rfdetr-medium](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Ftrafficvision--vehicle--rfdetr--medium-FFD21E)](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium) [![bola23/yolo26n-plate-detection](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Fyolo26n--plate--detection-FFD21E)](https://huggingface.co/bola23/yolo26n-plate-detection)
+
+[![bola23/mobilenetv3-small-plate-verification](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Fmobilenetv3--small--plate--verification-FFD21E)](https://huggingface.co/bola23/mobilenetv3-small-plate-verification) [![bola23/trafficvision-plate-ocr-cct-s](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Ftrafficvision--plate--ocr--cct--s-FFD21E)](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s)
+
+[![bola23/trafficvision-plate-v5](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Ftrafficvision--plate--v5-FFD21E)](https://huggingface.co/bola23/trafficvision-plate-v5)
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/media/trafficvision-v1.avif"><img src="docs/media/trafficvision-v1.avif" width="800" alt="Three-minute Full HD loop of vehicle IDs, detected plates and OCR readings across nine traffic scenes"></a>
@@ -39,7 +35,7 @@ A grille can look like a plate in a single frame. TrafficVision checks each prop
 
 ## Contents
 
-[Architecture](#architecture) · [Evaluation](#evaluation) · [Design decisions](#design-decisions) · [Models](#frozen-models) · [Docker](#docker) · [API](#api) · [Performance](#performance) · [CI/CD](#cicd) · [Reproduce](#develop-and-reproduce) · [Repository](#repository-structure) · [Limitations](#limitations)
+[Architecture](#architecture) · [Evaluation](#evaluation) · [Design decisions](#design-decisions) · [Models](#frozen-models) · [Docker](#docker) · [API](#api) · [Performance](#performance) · [CI/CD](#cicd) · [Reproduce](#develop-and-reproduce) · [Repository](#repository-structure) · [License](#license-and-attribution)
 
 ## Architecture
 
@@ -90,6 +86,8 @@ A decision flip occurs when the same track changes between keep and reject in ad
 The public image includes seven inference assets. The V4 detector uses the metadata-stripped export with the same 708 tensors as the frozen detector. The original research checkpoint has a different file hash.
 
 ## Docker
+
+**[Open the public Docker image](https://hub.docker.com/r/bmaged23/trafficvision)** · [View tags](https://hub.docker.com/r/bmaged23/trafficvision/tags) · [Build guide](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/docker/README.md)
 
 Use Docker on Linux x86-64 with an NVIDIA GPU and a compatible driver. The image includes the models and can process video offline after the initial pull.
 
@@ -151,15 +149,8 @@ The [workflow](.github/workflows/trafficvision.yml) verifies model hashes, runs 
 
 The [public manifest](release/v5-public.json) records the packaged checkpoints. The [research manifest](release/v5-manifest.json) preserves the original detector hash for reproducibility. Use the manifest that corresponds to your artifacts.
 
-## Limitations
+## License and attribution
 
-The visual review sampled 600 thumbnails at one-second intervals and inspected 15 cases more closely. It was a qualitative audit of the ten-minute run.
+Software by [Bola Maged](https://github.com/bmaged23) · [GNU AGPL-3.0](LICENSE) · [Model licenses and attribution](NOTICE.md)
 
-- **Text on vehicles can look like a plate.** At 09:59 the rear of a truck shows the company name as its voted plate. The last minute contained 1,246 raw readings of that word on one track. Voting can reinforce a persistent mistake.
-- A plate may disappear under glare or occlusion. Boxes below 25 pixels wide are excluded from OCR. The verifier cannot recover a plate the detector never proposed.
-- IDs are local to each clip. Crowded scenes can cause overlapping labels or track changes. The model cannot establish vehicle ownership or identity.
-- The 4K run was offline. The measured throughput falls below the 59.94 fps source rate.
-
-## Data and license
-
-The demo contains visible vehicle plates. Use footage you have permission to process and restrict access to OCR logs. The repository does not grant redistribution rights to third-party footage, datasets or weights. Review each model card and the [release checklist](release/README.md) before deployment. Research use only while licensing is under review.
+Credit Bola Maged when sharing this work and retain the applicable notices. The detector and verifier have separate licenses. Footage and training data retain their own terms. See the [evaluation guide](docs/evaluation/README.md#field-observations) for observed failure cases and guidance on handling plate data.

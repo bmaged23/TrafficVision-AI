@@ -5,34 +5,45 @@ text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,san
 .t{font-size:17px;font-weight:600} .s{font-size:12.5px;fill:#59636e}
 .l{font-size:13px} .v{font-size:12.5px;font-weight:600} .a{font-size:11.5px;fill:#59636e}
 .grow{transform-box:fill-box;transform-origin:left center;animation:grow 9s cubic-bezier(.2,.7,.2,1) infinite both}
-@keyframes grow{0%{transform:scaleX(.08)}14%,100%{transform:scaleX(1)}}
+@keyframes grow{0%{transform:scaleX(.08)}24%,100%{transform:scaleX(1)}}
 .fade{animation:fade 9s ease infinite both}
 @keyframes fade{0%,12%{opacity:.82}20%,100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
-.dash{animation:move 1.5s linear infinite}
+.tile{transform-origin:center;transform-box:fill-box;animation:pop 7s ease-in-out infinite}
+    @keyframes pop{0%,20%,100%{transform:translateY(0)}10%{transform:translateY(-5px)}}
+    .stage{transform-box:fill-box;transform-origin:center;animation:lift var(--period) ease-in-out var(--delay) infinite}
+    .stage rect{animation:light var(--period) ease-in-out var(--delay) infinite}
+    .stage .l{animation:focus var(--period) ease-in-out var(--delay) infinite}
+    .meter{transform-box:fill-box;transform-origin:left;animation:load var(--period) linear var(--delay) infinite}
+    @keyframes lift{0%,22%,100%{transform:translateY(0)}8%,15%{transform:translateY(-5px)}}
+    @keyframes light{0%,22%,100%{stroke-width:1.3}7%,16%{fill:var(--tint);stroke:var(--accent);stroke-width:2.5}}
+    @keyframes focus{8%,16%{fill:var(--accent)}}
+    @keyframes load{0%{transform:scaleX(0);opacity:1}16%{transform:scaleX(1);opacity:1}22%,100%{transform:scaleX(1);opacity:0}}
+    @media(prefers-reduced-motion:reduce){.meter{display:none}}
+    .dash{animation:move 1.5s linear infinite}
     @keyframes move{to{stroke-dashoffset:-32}}
     @media(prefers-reduced-motion:reduce){circle{display:none}}
 </style>
 <rect x="0.5" y="0.5" width="959" height="181" rx="10" fill="#ffffff" stroke="#d0d7de"/>
 <text x="24" y="34" class="t">At a glance</text>
 <text x="24" y="54" class="s">V5   /   Plate crop test, proposal replay and offline video run</text>
-<g class="fade" style="animation-delay:0.00s">
+<g class="fade tile" style="animation-delay:0.00s">
         <rect x="24" y="72" width="176" height="90" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
         <text x="36" y="104" style="fill:#257de0;font-size:24px;font-weight:700">142 / 152</text>
         <text x="36" y="127" class="v">Known plates kept</text>
-        <text x="36" y="146" class="a">Calibrated verifier</text></g><g class="fade" style="animation-delay:0.12s">
+        <text x="36" y="146" class="a">Calibrated verifier</text></g><g class="fade tile" style="animation-delay:0.38s">
         <rect x="208" y="72" width="176" height="90" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
         <text x="220" y="104" style="fill:#257de0;font-size:24px;font-weight:700">+17</text>
         <text x="220" y="127" class="v">Extra plates retained</text>
-        <text x="220" y="146" class="a">Compared with 0.50</text></g><g class="fade" style="animation-delay:0.24s">
+        <text x="220" y="146" class="a">Compared with 0.50</text></g><g class="fade tile" style="animation-delay:0.76s">
         <rect x="392" y="72" width="176" height="90" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
         <text x="404" y="104" style="fill:#257de0;font-size:24px;font-weight:700">48 → 36</text>
         <text x="404" y="127" class="v">Highway decision flips</text>
-        <text x="404" y="146" class="a">120-frame replay</text></g><g class="fade" style="animation-delay:0.36s">
+        <text x="404" y="146" class="a">120-frame replay</text></g><g class="fade tile" style="animation-delay:1.14s">
         <rect x="576" y="72" width="176" height="90" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
         <text x="588" y="104" style="fill:#257de0;font-size:24px;font-weight:700">35,964</text>
         <text x="588" y="127" class="v">4K frames processed</text>
-        <text x="588" y="146" class="a">10 minutes of footage</text></g><g class="fade" style="animation-delay:0.48s">
+        <text x="588" y="146" class="a">10 minutes of footage</text></g><g class="fade tile" style="animation-delay:1.52s">
         <rect x="760" y="72" width="176" height="90" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
         <text x="772" y="104" style="fill:#257de0;font-size:24px;font-weight:700">5.7 fps</text>
         <text x="772" y="127" class="v">Offline throughput</text>

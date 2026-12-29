@@ -2,19 +2,13 @@
 
 **Track vehicles through traffic, find their plates and combine readings across frames.**
 
-[![CI](https://github.com/bmaged23/TrafficVision-AI/actions/workflows/trafficvision.yml/badge.svg)](https://github.com/bmaged23/TrafficVision-AI/actions/workflows/trafficvision.yml)
-![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-training-EE4C2C?logo=pytorch&logoColor=white)
-![CUDA](https://img.shields.io/badge/CUDA-GPU-76B900?logo=nvidia&logoColor=white)
-[![Docker Hub](https://img.shields.io/badge/Docker_Hub-bmaged23%2Ftrafficvision-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/bmaged23/trafficvision)
-[![V5](https://img.shields.io/badge/V5-frozen_manifest-1a7f37)](https://github.com/bmaged23/TrafficVision-AI/blob/master/release/v5-public.json)
-
-[![RF-DETR-M](https://img.shields.io/badge/Hugging_Face-RF--DETR--M-ffcf54)](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium)
-[![YOLO26n](https://img.shields.io/badge/Hugging_Face-YOLO26n-ffcf54)](https://huggingface.co/bola23/yolo26n-plate-detection)
-[![MobileNetV3-Small](https://img.shields.io/badge/Hugging_Face-MobileNetV3--Small-ffcf54)](https://huggingface.co/bola23/mobilenetv3-small-plate-verification)
-[![CCT-S](https://img.shields.io/badge/Hugging_Face-CCT--S-ffcf54)](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s)
-
-**[Source on GitHub](https://github.com/bmaged23/TrafficVision-AI)** · [Run the image](#run-the-image) · [API](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/api/README.md) · [Image tags](https://hub.docker.com/r/bmaged23/trafficvision/tags)
+| [![GitHub](https://img.shields.io/badge/GitHub-bmaged23%2FTrafficVision--AI-24292f?logo=github&logoColor=white)](https://github.com/bmaged23/TrafficVision-AI) [![Docker%20Hub](https://img.shields.io/badge/Docker%20Hub-bmaged23%2Ftrafficvision-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/bmaged23/trafficvision) |
+| :---: |
+| [![CI](https://github.com/bmaged23/TrafficVision-AI/actions/workflows/trafficvision.yml/badge.svg)](https://github.com/bmaged23/TrafficVision-AI/actions/workflows/trafficvision.yml) [![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://github.com/bmaged23/TrafficVision-AI#api) [![PyTorch](https://img.shields.io/badge/PyTorch-training-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/) [![CUDA](https://img.shields.io/badge/CUDA-GPU-76B900?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-zone) [![License](https://img.shields.io/badge/License-AGPL--3.0-238636?logo=gnu&logoColor=white)](https://github.com/bmaged23/TrafficVision-AI/blob/master/LICENSE) |
+| [![bola23/trafficvision-vehicle-rfdetr-medium](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Ftrafficvision--vehicle--rfdetr--medium-FFD21E)](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium) [![bola23/yolo26n-plate-detection](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Fyolo26n--plate--detection-FFD21E)](https://huggingface.co/bola23/yolo26n-plate-detection) |
+| [![bola23/mobilenetv3-small-plate-verification](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Fmobilenetv3--small--plate--verification-FFD21E)](https://huggingface.co/bola23/mobilenetv3-small-plate-verification) [![bola23/trafficvision-plate-ocr-cct-s](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Ftrafficvision--plate--ocr--cct--s-FFD21E)](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s) |
+| [![bola23/trafficvision-plate-v5](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Ftrafficvision--plate--v5-FFD21E)](https://huggingface.co/bola23/trafficvision-plate-v5) |
+| [GitHub repository](https://github.com/bmaged23/TrafficVision-AI) · [Docker image](https://hub.docker.com/r/bmaged23/trafficvision) · [Version tags](https://hub.docker.com/r/bmaged23/trafficvision/tags) · [API](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/api/README.md) |
 
 [![TrafficVision V5 tracking vehicles and reading plates in Full HD](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/media/trafficvision-v1.avif)](https://github.com/bmaged23/TrafficVision-AI#readme)
 
@@ -32,6 +26,8 @@ A grille can look like a plate in a single frame. TrafficVision checks each prop
 - **Offline inference.** The Docker image includes seven model and configuration files. After pulling it, process local video with networking disabled.
 
 ## Run the image
+
+**[Open the public Docker image](https://hub.docker.com/r/bmaged23/trafficvision)** · [View tags](https://hub.docker.com/r/bmaged23/trafficvision/tags) · [Build guide](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/docker/README.md)
 
 
 Use Docker on Linux x86-64 with an NVIDIA GPU and a compatible driver. The image includes the models and can process video offline after the initial pull.
@@ -99,6 +95,8 @@ The 4K benchmark processed ten one-minute segments in parallel across two T4s. T
 
 The [workflow](https://github.com/bmaged23/TrafficVision-AI/blob/master/.github/workflows/trafficvision.yml) verifies model hashes, runs the test suite and documentation checks offline, then exercises the packaged command. A successful version tag such as `v5.0.2` publishes that specific tag. A branch push leaves Docker tags unchanged.
 
-## Limitations
+## License and attribution
 
-This is an offline video pipeline. The verifier can reject real plates under glare or occlusion, and voting can reinforce repeated OCR mistakes. Check predictions before relying on them. Review the [project documentation](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/README.md) for evaluation criteria and usage restrictions.
+Software by [Bola Maged](https://github.com/bmaged23) · [GNU AGPL-3.0](https://github.com/bmaged23/TrafficVision-AI/blob/master/LICENSE) · [Model licenses and attribution](https://github.com/bmaged23/TrafficVision-AI/blob/master/NOTICE.md)
+
+Credit Bola Maged when sharing this work and retain the applicable notices. The detector and verifier have separate licenses. Footage and training data retain their own terms. See the [evaluation guide](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/evaluation/README.md#field-observations) for observed failure cases and guidance on handling plate data.

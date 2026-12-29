@@ -1,17 +1,57 @@
 ---
+license: agpl-3.0
 pipeline_tag: object-detection
 tags:
-- yolo26n
-- ultralytics
-- license-plate
 - computer-vision
+- license-plate-detection
+- yolo26n
+library_name: ultralytics
 ---
 
-# YOLO26n — Plate Detection
+<div align="center">
 
-[Vehicle detection](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium) → **Plate detection** → [Plate verification](https://huggingface.co/bola23/mobilenetv3-small-plate-verification) → [Plate OCR](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s)
+# YOLO26n · Plate detection on vehicle crops
 
-Locate plates inside vehicle crops. The fine-tuned YOLO26n detector returns bounding boxes and confidence scores for one class. Pass each proposed crop to the verifier before reading its characters.
+**Locate license plates inside a vehicle image and return their pixel coordinates.**
+
+[![bola23/yolo26n-plate-detection](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Fyolo26n--plate--detection-FFD21E)](https://huggingface.co/bola23/yolo26n-plate-detection)
+
+[Files and versions](https://huggingface.co/bola23/yolo26n-plate-detection/tree/main) · [Inference](#usage) · [Results](#results) · [License](https://huggingface.co/bola23/yolo26n-plate-detection/blob/main/LICENSE.md)
+
+
+
+</div>
+
+## Architecture
+
+![YOLO26n · Plate detection on vehicle crops inference stages](https://huggingface.co/bola23/yolo26n-plate-detection/resolve/main/assets/architecture.svg)
+
+The nano [YOLO26](https://docs.ultralytics.com/models/yolo26/) network extracts features at multiple scales and predicts a single class, `plate`. Feed a vehicle crop and use `xyxy` coordinates in that crop. Add the crop origin to map the box back to its source frame.
+
+| Setting | Value |
+| --- | --- |
+| Initialization | Round 1 vehicle-crop checkpoint |
+| Training / validation | 32,070 / 3,338 images |
+| Optimizer | AdamW, initial LR 0.0003, one warmup epoch |
+| Schedule | Up to 12 epochs, patience 4, batch 32, seed 42 |
+| Augmentation | Mosaic 0.15, rotation ±3°, scale 0.25, no horizontal flip |
+| Inference | 640 px, confidence 0.20 as a proposal floor |
+| Export | 708 state tensors matched the source after metadata removal |
+
+## Results
+
+![3,573 test images · 3,243 annotated plates · Ultralytics validation at 640 px · percent](https://huggingface.co/bola23/yolo26n-plate-detection/resolve/main/assets/results.svg)
+
+**mAP50–95 improved by 2.55 percentage points.** Both runs used the same test split, evaluator and input size.
+
+| Metric | Round 1 | V4 |
+| --- | ---: | ---: |
+| Precision | 97.66% | 98.10% |
+| Recall | 95.29% | 97.17% |
+| mAP50 | 97.87% | 98.63% |
+| mAP50–95 | 74.26% | 76.81% |
+
+These are validation summaries. The precision and recall rows are not measurements at the example’s fixed 0.20 cutoff. Grilles and empty mounts can produce false detections. The COCO model has no license plate class. It cannot provide a like-for-like plate AP baseline without a task-specific head.
 
 ## Download
 
@@ -38,12 +78,10 @@ for box, score in zip(result.boxes.xyxy.tolist(), result.boxes.conf.tolist()):
     print(box, score)
 ```
 
-## Training, evaluation and limitations
+## License and attribution
 
-The V4 training run fine-tuned YOLO26n at 640 pixels. The V5 pipeline uses 0.20 as the proposal threshold. Grilles, lettering and empty mounts can pass this threshold. Small or blurred plates can be missed.
+The YOLO26n fine-tune is offered under [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html). Retain notices and follow the [Ultralytics terms](https://www.ultralytics.com/license), including corresponding source obligations where applicable.
 
-The release removes machine paths and training history. All 708 state tensors matched the source checkpoint. This is an integrity check. End-to-end OCR scores and verifier recall cannot be attributed to this detector alone.
+Review source-specific permissions before redistribution. The COCO initialization and the training data are separate from this grant. These grants cover only rights held by the author. Training images and third-party components retain their own terms.
 
-Review the [Ultralytics terms](https://www.ultralytics.com/license) and training-source permissions before redistribution.
-
-Use authorized imagery and protect identifying information. This card grants no rights to the underlying training data.
+Suggested credit: **Bola Maged**, [YOLO26n · Plate detection on vehicle crops](https://huggingface.co/bola23/yolo26n-plate-detection).

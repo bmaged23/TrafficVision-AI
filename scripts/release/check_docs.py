@@ -37,3 +37,21 @@ if demo.exists():
                 raise SystemExit(f"Unexpected playback timing at frame {frame}")
         print(f"Verified V1 Full HD demo ({image.n_frames} frames at 30 fps)")
 print(f"Verified {len(pages)} pages and {len(cards)} SVG figures")
+
+model_root = root / "release/huggingface"
+cards = sorted((model_root / "cards").glob("*.md"))
+if len(cards) != 6:
+    raise SystemExit("Expected six published model cards")
+for card in cards:
+    body = card.read_text()
+    assets = model_root / "assets" / card.stem
+    for heading in ("## Architecture", "## Results", "## Usage", "## License and attribution"):
+        if heading not in body:
+            raise SystemExit(f"Missing {heading} in {card.name}")
+    for name in ("architecture.svg", "results.svg"):
+        ET.parse(assets / name)
+        if f"bola23/{card.stem}/resolve/main/assets/{name}" not in body:
+            raise SystemExit(f"Missing link to {name} in {card.name}")
+    if not (assets / "LICENSE.md").is_file():
+        raise SystemExit(f"Missing terms for {card.name}")
+print(f"Verified {len(cards)} model cards, licenses and diagrams")

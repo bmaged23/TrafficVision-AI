@@ -1,17 +1,33 @@
 ---
+license: other
+license_name: mixed-model-licenses
+license_link: LICENSE.md
 pipeline_tag: object-detection
 tags:
-- trafficvision
-- ultralytics
-- mobile-net
+- computer-vision
 - license-plate-detection
+- two-stage
 ---
 
-# TrafficVision AI | License Plate Detection and Verification with YOLO26n V4 and MobileNetV3 V5
+<div align="center">
 
-[Vehicle detection](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium) → **Plate detection and verification** → [Plate recognition](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s)
+# TrafficVision V5 · Plate detection and verification
 
-Two stages from the V5 research pipeline. The first finds possible plates inside vehicle crops. The second filters visually similar objects before temporal recovery and OCR.
+**Find plate candidates with YOLO26n and score each crop with MobileNetV3-Small.**
+
+[![bola23/trafficvision-plate-v5](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Ftrafficvision--plate--v5-FFD21E)](https://huggingface.co/bola23/trafficvision-plate-v5)
+
+[Files and versions](https://huggingface.co/bola23/trafficvision-plate-v5/tree/main) · [Inference](#usage) · [Results](#results) · [License](https://huggingface.co/bola23/trafficvision-plate-v5/blob/main/LICENSE.md)
+
+[GitHub](https://github.com/bmaged23/TrafficVision-AI) · [Docker image](https://hub.docker.com/r/bmaged23/trafficvision) · [Evaluation tables](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/evaluation/README.md)
+
+</div>
+
+## Architecture
+
+![TrafficVision V5 · Plate detection and verification inference stages](https://huggingface.co/bola23/trafficvision-plate-v5/resolve/main/assets/architecture.svg)
+
+Two checkpoints are included. The first finds possible plates inside vehicle crops. The second filters visually similar objects before temporal recovery and OCR.
 
 | File | Purpose |
 | --- | --- |
@@ -19,9 +35,17 @@ Two stages from the V5 research pipeline. The first finds possible plates inside
 | plate-verifier-v5.pt | MobileNetV3 Small, 96 × 160 RGB input, ImageNet normalization, two-class linear head |
 | SHA256SUMS | Integrity checks for this distribution |
 
-## How the two stages work
-
 The detector proposes plate boxes inside tracked vehicles. The verifier scores each crop to filter common lookalikes such as grilles and empty plate mounts. The full V5 pipeline also uses nearby frames to recover uncertain detections. OCR runs separately on accepted crops at least 25 pixels wide.
+
+[Detector weights](https://huggingface.co/bola23/yolo26n-plate-detection) · [Verifier weights](https://huggingface.co/bola23/mobilenetv3-small-plate-verification)
+
+## Results
+
+![Adjacent keep / reject changes by track · fewer changes indicate a steadier overlay](https://huggingface.co/bola23/trafficvision-plate-v5/resolve/main/assets/results.svg)
+
+The detector scored 76.81% mAP50–95 on 3,573 crop-test images. Independently, the verifier retained 142 of 152 known plates at 0.1380. The chart measures the effect of the additional temporal recovery code in the linked application. It needs track IDs and adjacent frames.
+
+On a one-minute replay, the temporal filter accepted 3,310 of 5,178 proposals. Recovery raised that count to 3,393 and reduced decision changes from 54 to 44. Repeated observations of one vehicle count separately. The replay has no exhaustive labels for estimating precision.
 
 ## Download
 
@@ -36,7 +60,7 @@ hf download bola23/trafficvision-plate-v5 \
 
 ## Usage
 
-Run the download commands from the TrafficVision project root. Verify both checkpoints with `sha256sum -c SHA256SUMS` before loading them.
+Run from the [source checkout](https://github.com/bmaged23/TrafficVision-AI). Verify both checkpoints with `sha256sum -c SHA256SUMS` before loading them.
 
 Run from the [TrafficVision project](https://github.com/bmaged23/TrafficVision-AI) with the remaining RF-DETR and OCR assets installed. Check the hashes before loading trusted PyTorch files.
 
@@ -45,12 +69,10 @@ python scripts/annotate_traffic_v5.py input.mp4 output.mp4 --device cuda:0 \
   --plate-model plate-detector-v4.pt --verifier plate-verifier-v5.pt
 ```
 
-The detector was reserialized to omit training history and machine paths. All 708 detector state tensors matched the source after loading with Ultralytics 8.4.231. The verifier is byte-identical to the frozen checkpoint. The detector file hash differs from the internal baseline. Use explicit overrides and keep the original manifest intact.
+## License and attribution
 
-## Evaluation and limitations
+The detector uses [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html) under [Ultralytics terms](https://www.ultralytics.com/license). The author’s verifier contributions use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Apply each license to its respective file.
 
-At a threshold of 0.13802316784858704 the verifier kept 142 of 152 positive crops on a plate-identity grouped split. This does not measure false positive rate or end-to-end accuracy. Truck lettering, empty mounts, glare and occlusions can mislead the system. The workflow needs separate models for tracking and OCR. Treat recognized identifiers as sensitive and verify readings manually.
+Review source-specific permissions before redistribution. The COCO initialization and the training data are separate from this grant. These grants cover only rights held by the author. Training images and third-party components retain their own terms.
 
-## Distribution review
-
-Research candidate. Review the [Ultralytics terms](https://www.ultralytics.com/license), applicable training-source permissions and pretrained weight notices before redistribution. This card does not grant independent rights to the training data.
+Suggested credit: **Bola Maged**, [TrafficVision V5 · Plate detection and verification](https://huggingface.co/bola23/trafficvision-plate-v5).

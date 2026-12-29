@@ -12,7 +12,7 @@ python3 scripts/release/v5_artifacts.py verify --with-evidence
 .venv-local-gpu/bin/python -m unittest discover -s tests
 ```
 
-For a private transfer, choose a new directory outside the checkout. The bundle preserves relative paths and includes a manifest and a draft model card.
+For a private transfer, choose a new directory outside the checkout. The bundle preserves relative paths and includes a manifest and a model release index.
 
 ```bash
 python3 scripts/release/v5_artifacts.py stage --output ../trafficvision-v5-private
@@ -25,7 +25,7 @@ Restore checks against the checkout manifest and refuses to replace mismatched f
 
 - Keep the existing research repository private until its history is reviewed. Removing binaries from the index does not erase historical commits. Use a fresh source export for a public repository.
 - Review training licenses and attribution for each model, including downstream distribution of Ultralytics weights. Inspect detector training metadata for local paths and run identifiers. Export minimized candidates separately and compare decisions on held-out clips before assigning a new manifest.
-- The [model card](huggingface/README.md) is a draft. Publish only cleared files under the intended Hugging Face account. Record the full revision and check a fresh restore using `restore --repo-id OWNER/REPO --revision COMMIT_SHA` with huggingface_hub installed. This requires an exact match to the selected manifest.
+- Check the [published model cards](huggingface/README.md). Publish only cleared files under the intended Hugging Face account. Record the full revision and check a fresh restore using `restore --repo-id OWNER/REPO --revision COMMIT_SHA` with huggingface_hub installed. This requires an exact match to the selected manifest.
 - Build the [image](../docs/docker/README.md) from verified assets. Run a GPU smoke test with networking disabled. Inspect the video and CSV, then record the image digest. The image embeds the same weights and needs the same redistribution review.
 - Use [docker/README.md](../docker/README.md) as the Docker Hub overview. Its absolute image links require a public GitHub branch. Link the public AVIF directly and label the access-controlled Kaggle source separately.
 - Review the [demo cut](../docs/demo/README.md) for identifying information and footage rights. Do not publish private evaluation evidence or plate logs.

@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "dist/trafficvision-v5"
 PATTERNS = [
     ".github/workflows/trafficvision.yml", "docker/Dockerfile.ci", "release/v5-public.json",
+    "LICENSE", "NOTICE.md", "release/huggingface/assets/*/*",
     "release/huggingface/cards/*.md", "release/huggingface/PLATE-MODELS.md",
     "README.md", "Makefile", "Dockerfile", ".dockerignore", ".gitignore",
     "pyproject.toml", "uv.lock", "docker/README.md", "docker/requirements-v5.txt",

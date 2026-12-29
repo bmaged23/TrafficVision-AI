@@ -1,24 +1,33 @@
 ---
 license: other
-license_name: non-commercial-research-only
-license_link: https://github.com/bmaged23/TrafficVision-AI
+license_name: cc-by-4.0-contributions
+license_link: LICENSE.md
 pipeline_tag: image-to-text
-library_name: keras
 tags:
-  - ocr
-  - license-plate
-  - traffic
-  - onnx
-  - beta
+- computer-vision
+- ocr
+- cct
 ---
 
-# CCT-S — Plate OCR
+<div align="center">
 
-[Vehicle detection](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium) → [Plate detection](https://huggingface.co/bola23/yolo26n-plate-detection) → [Plate verification](https://huggingface.co/bola23/mobilenetv3-small-plate-verification) → **Plate OCR**
+# CCT-S · License plate OCR
 
-> **Public beta.** Numbers come from a development evaluation, not a confirmatory benchmark. Training data includes sources that allow non-commercial research use only. Use for non-commercial research only.
+**Read up to ten Latin letters and digits from a cropped plate.**
 
-Reads the characters of a cropped licence plate (Latin letters and digits, up to 10 characters). It is the OCR stage of [TrafficVision AI](https://github.com/bmaged23/TrafficVision-AI), after the [plate detector](https://huggingface.co/bola23/trafficvision-plate-yolo26n).
+[![bola23/trafficvision-plate-ocr-cct-s](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Ftrafficvision--plate--ocr--cct--s-FFD21E)](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s)
+
+[Files and versions](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s/tree/main) · [Inference](#usage) · [Results](#results) · [License](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s/blob/main/LICENSE.md)
+
+
+
+</div>
+
+## Architecture
+
+![CCT-S · License plate OCR inference stages](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s/resolve/main/assets/architecture.svg)
+
+Five convolutional layers and two blur-pooling stages tokenize the image. Three transformer layers with two attention heads and 96-dimensional projections mix features across the plate. Strip padding after decoding.
 
 | | |
 |---|---|
@@ -30,21 +39,25 @@ Reads the characters of a cropped licence plate (Latin letters and digits, up to
 | SHA-256 `model.keras` | `2c6893a1f81e380b975cc025a06d4c2fd2ebdc7c377e2e769488cbab9e7e6b22` |
 | SHA-256 `.onnx` | `106e30ecd48eade3810fd6cee6e0ebd4956ee36b37a227fef6c3a21759f05545` |
 
-## Training data
+### Training
 
 Each epoch mixed three parts (3 epochs, learning rate 1e-4, EMA weights, plate-only loss):
 
 - **Real plates, about 31%:** crops from five Roboflow Universe sets (v6, chars2, plateocr, saudi_full: CC BY 4.0; lp_ocr_v3: MIT), about 10.9 thousand plates, each seen 5 times per epoch. Labels were cleaned (3 fixed, 38 dropped).
-- **Synthetic plates, about 57%:** 300,000 plates from the project's own generator (`scripts/synth_plates_v4.py`): 13 country-style layouts, 12 colour schemes, frames, screws and stickers, and five camera looks (sharp, soft, motion-blurred, low-resolution, compressed) with rotation up to 30 degrees, perspective, night, glare and shadow. Layouts are styled imitations, not official plate designs.
+- **Synthetic plates, about 57%:** 300,000 plates from a synthetic plate generator: 13 country-style layouts, 12 colour schemes, frames, screws and stickers, and five camera looks (sharp, soft, motion-blurred, low-resolution, compressed) with rotation up to 30 degrees, perspective, night, glare and shadow. Layouts are styled imitations, not official plate designs.
 - **Chinese plates, about 12%:** [CCPD](https://github.com/detectRecog/CCPD) crops with the province character dropped (research use only).
 
 The evaluation sets were never used for training: 680 real validation plates, an 841-crop test set (only 270 distinct plates, augmented copies), 249 Turkish plates and the OpenALPR EU, BR and US sets (AGPL-3.0, test only).
 
 ## Results
 
+![Exact plate matches in percent · one crop per prediction](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s/resolve/main/assets/results.svg)
+
+**Exact match improved by 4.0 points** on 841 test crops from 270 distinct plates. Results fell on three of the four external sets. Use the rows below to judge transfer to your camera.
+
 Exact-match percentage per crop, original model against this one (95% intervals from resampling distinct plates):
 
-| Set | Original CCT-S v2 | This model |
+| Set | Original CCT-S v2 | 70/30 blend |
 |---|---|---|
 | Real validation (680) | 64.9 | **81.8** [78.6, 84.6] |
 | Test set (841 crops) | 76.1 | **80.1** [76.9, 83.2] |
@@ -54,9 +67,7 @@ Exact-match percentage per crop, original model against this one (95% intervals 
 | OpenALPR BR (114) | 98.2 | 97.4 |
 | OpenALPR US (222) | 89.2 | 86.9 |
 
-Without blending, the fine-tuned model reads its own kind of plate better but falls by about 11 points on the unseen sets (Brazil 98% to 75%); the 70/30 blend keeps nearly all of the original's skill there.
-
-On a 60-second Montreal traffic video (plates only 15 to 41 pixels wide, no labels), this model gave the same text for a plate in 34% of its readings, against 20% for the previous reader. That measures stability, not accuracy.
+The lenient row counts distinct plates and treats O/0 and I/1 as equivalent. The chart uses strict per-crop scores. The recognizer does not transcribe non-Latin scripts.
 
 ## Download
 
@@ -87,10 +98,10 @@ print(reader.run_one("plate_crop.jpg").plate.replace("_", ""))   # one crop at a
 
 The ONNX file takes one crop per call; batch input is not supported. `model.keras` loads with `keras.saving.load_model(..., compile=False)` after importing `fast_plate_ocr.train.model.layers`, `.loss` and `.metric`.
 
-## Limitations
+## License and attribution
 
-- Latin letters and digits only, up to 10 characters; no Arabic or Chinese output.
-- Tiny or blurred plates are often misread or come back blank; reading the same plate over several frames and voting works better than trusting one frame.
-- Letters I and O are easy to confuse with 1 and 0. The unblended fine-tuned model read plates containing I or O worse than the original on the 841-crop test set (72.7% against 77.3%); the 70/30 blend was not scored separately on those plates.
-- The test set has few distinct plates, so differences of one or two points are within noise.
-- Beta: no evaluation on Canadian plate layouts, which appear in the demo video.
+Bola Maged licenses the original fine-tuning contributions under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). When sharing, credit the author, link this card and the license, and describe changes.
+
+Check the [fast-plate-ocr terms](https://github.com/ankandrew/fast-plate-ocr) and the [CCPD](https://github.com/detectRecog/CCPD) training-source conditions before commercial use. These grants cover only rights held by the author. Training images and third-party components retain their own terms.
+
+Suggested credit: **Bola Maged**, [CCT-S · License plate OCR](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s).

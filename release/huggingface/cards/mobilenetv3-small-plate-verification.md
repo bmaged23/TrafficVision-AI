@@ -1,17 +1,56 @@
 ---
+license: other
+license_name: cc-by-4.0-contributions
+license_link: LICENSE.md
 pipeline_tag: image-classification
 tags:
-- mobilenet-v3
-- torchvision
-- license-plate
 - computer-vision
+- license-plate
+- mobilenet-v3
 ---
 
-# MobileNetV3-Small — Plate Verification
+<div align="center">
 
-[Vehicle detection](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium) → [Plate detection](https://huggingface.co/bola23/yolo26n-plate-detection) → **Plate verification** → [Plate OCR](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s)
+# MobileNetV3-Small · Plate verification
 
-Score a cropped detection as plate or nonplate. A two-class linear head trained on frozen ImageNet features helps filter lookalikes such as grilles and empty mounts. Supply a tight RGB crop, not a whole vehicle.
+**Score a candidate crop as a plate or a lookalike such as a grille or empty mount.**
+
+[![bola23/mobilenetv3-small-plate-verification](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Fmobilenetv3--small--plate--verification-FFD21E)](https://huggingface.co/bola23/mobilenetv3-small-plate-verification)
+
+[Files and versions](https://huggingface.co/bola23/mobilenetv3-small-plate-verification/tree/main) · [Inference](#usage) · [Results](#results) · [License](https://huggingface.co/bola23/mobilenetv3-small-plate-verification/blob/main/LICENSE.md)
+
+
+
+</div>
+
+## Architecture
+
+![MobileNetV3-Small · Plate verification inference stages](https://huggingface.co/bola23/mobilenetv3-small-plate-verification/resolve/main/assets/architecture.svg)
+
+The ImageNet backbone stays frozen. Global pooling yields a 576-element vector, and a trained linear layer replaces the original classifier. Index 0 is `nonplate`, index 1 is `plate`. The output is a ranking score. Calibrate a cutoff on examples from your target camera.
+
+| Setting | Value |
+| --- | --- |
+| Input | One tight crop, RGB, height 96 × width 160 |
+| Normalization | ImageNet mean and standard deviation |
+| Objective | Weighted cross-entropy on cached features |
+| Training | AdamW, LR 0.01, 50 full-batch updates |
+| Hard negatives | Vertical grilles, empty mounts and other plate-like regions |
+| Operating cutoff | 0.13802316784858704 |
+
+## Results
+
+![Known plates retained out of 152 · identity-grouped test split · higher is better](https://huggingface.co/bola23/mobilenetv3-small-plate-verification/resolve/main/assets/results.svg)
+
+**142 of 152 positive crops retained (93.4%).** The default cutoff kept 125. Calibration used the fifth percentile of 70 separate development crops. Splits were grouped by plate identity.
+
+| Training variant | At 0.50 | Calibrated cutoff | At calibrated cutoff |
+| --- | ---: | ---: | ---: |
+| Pilot | 96 | 0.3904 | 147 |
+| Expanded | 128 | 0.5238 | 126 |
+| Vertical negatives (this checkpoint) | 125 | 0.1380 | 142 |
+
+The [ImageNet classifier](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.mobilenet_v3_small.html) has no binary plate head. The comparison uses trained heads and operating points. These positive-only counts cannot estimate rejection of false detections.
 
 ## Download
 
@@ -50,10 +89,10 @@ with torch.inference_mode():
 print(score, score >= 0.13802316784858704)
 ```
 
-## Training, evaluation and limitations
+## License and attribution
 
-The V5 cutoff of 0.13802316784858704 retained **142 of 152 positive crops (93.4%)** on a split grouped by plate identity. Ten real plates were rejected. These counts measure positive recall only. Estimating false positives requires negative examples.
+Bola Maged licenses the original fine-tuning contributions under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). When sharing, credit the author, link this card and the license, and describe changes.
 
-The low cutoff favors recall. Validate it on the target camera before deployment. Glare, motion blur and partial occlusion can change scores. This standalone example omits temporal recovery and OCR.
+The [TorchVision](https://github.com/pytorch/vision) backbone and the source imagery have separate terms. These grants cover only rights held by the author. Training images and third-party components retain their own terms.
 
-Use authorized imagery and protect identifying information. This card grants no rights to the underlying training data.
+Suggested credit: **Bola Maged**, [MobileNetV3-Small · Plate verification](https://huggingface.co/bola23/mobilenetv3-small-plate-verification).
