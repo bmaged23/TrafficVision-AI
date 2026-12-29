@@ -82,7 +82,7 @@ Run from the [source checkout](https://github.com/bmaged23/TrafficVision-AI). Ve
 Run from the [TrafficVision project](https://github.com/bmaged23/TrafficVision-AI) with the remaining RF-DETR and OCR assets installed. Check the hashes before loading trusted PyTorch files.
 
 ```bash
-python scripts/annotate_traffic_v5.py input.mp4 output.mp4 --device cuda:0 \
+python -m trafficvision.cli.annotate input.mp4 output.mp4 --device cuda:0 \
   --plate-model plate-detector-v4.pt --verifier plate-verifier-v5.pt
 ```
 

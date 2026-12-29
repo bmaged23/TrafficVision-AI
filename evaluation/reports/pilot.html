@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TrafficVision | V5 pilot</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui;color:#192f42;background:#f1f5f6;margin:4% auto;padding:0 4%;max-width:1080px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:18px}article,section{background:white;padding:18px;border-radius:12px;font-size:15px}img{width:100%;height:230px;object-fit:contain;background:#142533}b{float:right;color:#03665c;font-variant-numeric:tabular-nums}h3{font-size:18px;margin:12px 0 2px}small{color:#03665c;font-weight:700;letter-spacing:2px}h1{line-height:1.15;font-size:clamp(28px,5vw,45px);margin:14px 0}section{display:flex;align-items:center;gap:24px;flex-wrap:wrap;background:#132d3b;color:white}label{flex:1;min-width:175px}input{width:100%;accent-color:#58d4bd}strong{font-size:23px;display:block;color:#78e7d4}output{float:right}article span{font-weight:bold;color:#ac4819}article.hidden span{color:#386c62}article.hidden img{opacity:.55}p{max-width:85ch}footer{margin-top:22px;border-top:1px solid #ccd6da;padding-top:16px;font-size:14px}
+</style>
+<small>TRAFFICVISION &nbsp; / &nbsp; V5 PILOT</small>
+<h1>What V4 mistook for a plate</h1>
+<p>Raising the confidence threshold removes some false alarms. The bumper sticker still passes at 0.70. Move the slider to replay the threshold on the recorded V4 boxes.</p>
+<section><label for="cut">Confidence cutoff <output id="value">0.20</output><input id="cut" type="range" min="20" max="100" step="1" value="20"></label>
+<div><strong id="remaining"></strong>V4 boxes retained</div><div><strong id="hits"></strong>shown errors retained</div></section>
+<p>Gold outlines show V4. Cyan shows the second detector, YOLOv9. Both fired on the Jeep grille. The four examples were selected by visual review and cannot establish a false-positive rate.</p>
+<main>@CARDS@</main>
+<h2>How to read the results</h2>
+<p><b>582 crops</b>Open Images &middot; 300 training photos</p>
+<p>V4 alone fired on 63 crops. YOLOv9 fired on 244, including 182 where V4 also fired. Both stayed silent on 275. Some photos tagged as having no visible plate clearly contained one. Never assign a negative label from that tag alone.</p>
+<p><b>311 crops</b>Montreal &middot; 120 frames at one frame per second</p>
+<p>V4 returned boxes for 231 crops. Several vehicles recur across frames. Keep them together when splitting data. The clip is development footage.</p>
+<footer>These are 893 candidate crops, not 893 distinct vehicles. The slider replays selected boxes only. It cannot measure missed plates or predict full-video accuracy. The four flags apply to individual boxes and remain outside training.</footer>
+<script>
+const scores=@SCORES@,cut=document.querySelector('#cut');
+function update(){
+const t=Number(cut.value)/100;
+document.querySelector('#value').textContent=t.toFixed(2);
+document.querySelector('#remaining').textContent=scores.filter(x=>x>=t).length+' / '+scores.length;
+let kept=0;
+for(const el of document.querySelectorAll('article')){
+ const pass=Number(el.dataset.score)>=t;
+ kept+=Number(pass);
+ el.classList.toggle('hidden',!pass);
+ el.querySelector('span').textContent=pass?'Passes cutoff':'Filtered out';
+}
+document.querySelector('#hits').textContent=kept+' / 4';
+}
+cut.addEventListener('input',update);update();
+</script></html>

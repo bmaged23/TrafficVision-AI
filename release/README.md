@@ -7,16 +7,16 @@ The [manifest](v5-manifest.json) is the source of truth for V5. It pins the infe
 Use Python 3.11 or later for the artifact tool and the project inference environment for the tests.
 
 ```bash
-python3 scripts/release/v5_artifacts.py verify
-python3 scripts/release/v5_artifacts.py verify --with-evidence
+python3 tools/publishing/v5_artifacts.py verify
+python3 tools/publishing/v5_artifacts.py verify --with-evidence
 .venv-local-gpu/bin/python -m unittest discover -s tests
 ```
 
 For a private transfer, choose a new directory outside the checkout. The bundle preserves relative paths and includes a manifest and a model release index.
 
 ```bash
-python3 scripts/release/v5_artifacts.py stage --output ../trafficvision-v5-private
-python3 scripts/release/v5_artifacts.py restore --source ../trafficvision-v5-private
+python3 tools/publishing/v5_artifacts.py stage --output ../trafficvision-v5-private
+python3 tools/publishing/v5_artifacts.py restore --source ../trafficvision-v5-private
 ```
 
 Restore checks against the checkout manifest and refuses to replace mismatched files. Only load trusted checkpoints. An integrity hash does not make an arbitrary pickle safe.
@@ -33,4 +33,4 @@ Restore checks against the checkout manifest and refuses to replace mismatched f
 
 ## Source export
 
-Run `python3 scripts/release/export_source.py` from the research checkout to create `dist/trafficvision-v5/`. It requires an unused destination. Inspect the result for permissions and sensitive content before making it public. Private datasets, experiment archives and Git history stay in the research checkout.
+Run `python3 tools/publishing/export_source.py` from the research checkout to create `dist/trafficvision-v5/`. It requires an unused destination. Inspect the result for permissions and sensitive content before making it public. Private datasets, experiment archives and Git history stay in the research checkout.

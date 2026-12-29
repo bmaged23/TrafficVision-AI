@@ -27,7 +27,7 @@ The README uses an animated AVIF at 1920 × 1080 and 30 fps. It follows the orig
 Run with FFmpeg and the authorized annotated 4K master.
 
 ```bash
-python scripts/release/demo.py TrafficVision-V5-4K-10min.mp4 TrafficVision-V5-Highlights-3min.mp4
+python tools/documentation/demo.py TrafficVision-V5-4K-10min.mp4 TrafficVision-V5-Highlights-3min.mp4
 ```
 
 The master contains visible plates and OCR readings. Keep the master private and review footage rights before redistributing any excerpt.

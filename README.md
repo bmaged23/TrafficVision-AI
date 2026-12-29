@@ -81,7 +81,7 @@ These defaults apply to the shipped V5 command. Each confidence score belongs to
 | Temporal recovery | 55% history weight, 8-frame lookahead | Recover short gaps from consistent neighbors. |
 | CCT-S and voting | 25 px minimum width, 16-frame batches, 3 reads | Weight character votes by plate width. |
 
-**Which file controls inference?** V5 reads geometry and detection thresholds from [video-demo.json](configs/video-demo.json), its verifier cutoff from [v5-baseline.json](docs/v5-baseline.json) and model paths from the [V5 command](scripts/annotate_traffic_v5.py). The shared JSON lists an earlier detector. V5 loads the V4 weights unless you pass `--plate-model`.
+**Which file controls inference?** V5 reads geometry and detection thresholds from [video-demo.json](configs/inference/video-demo.json), its verifier cutoff from [v5-baseline.json](docs/v5-baseline.json) and model paths from the [V5 command](src/trafficvision/cli/annotate.py). The shared JSON lists an earlier detector. V5 loads the V4 weights unless you pass `--plate-model`.
 
 [Configuration guide · every CLI override and a worked example changing the OCR gate →](docs/configuration/README.md)
 
@@ -193,8 +193,9 @@ Run from a checkout with the dependencies and seven assets installed, or [use Py
 ```python
 from trafficvision.api import annotate_video
 
-video = annotate_video("traffic.mp4", "out/demo.mp4", device="cuda:0",
-                       log_csv="out/plates.csv")
+video = annotate_video(
+    "traffic.mp4", "out/demo.mp4", device="cuda:0", log_csv="out/plates.csv"
+)
 ```
 
 The call returns the absolute output path and refuses to overwrite an existing destination. Omit `log_csv` to produce video only.
@@ -216,19 +217,30 @@ The call returns the absolute output path and refuses to overwrite an existing d
 
 | Path | Purpose |
 | --- | --- |
-| [trafficvision/](trafficvision/) | Python API, plate selection, temporal recovery, OCR and overlays |
-| [training/](training/README.md) | Training entry points, synthetic data generation and model comparisons |
-| [scripts/](scripts/README.md) | Video commands, data preparation, training and evaluation |
-| [configs/](configs/) · [data/manifests/](data/manifests/) | Video settings and validation lists |
-| [docker/](docker/README.md) · [release/](release/README.md) | Image build, model cards and checksums |
-| [tests/](tests/) · [docs/](docs/README.md) | Regression tests and engineering guides |
+| [src/trafficvision/](src/trafficvision/) | Runtime package, CLI, Python API and video pipeline |
+| [datasets/](datasets/README.md) | Split manifests, crop preparation and hard-negative mining |
+| [training/](training/README.md) | Four component recipes and synthetic OCR generation |
+| [evaluation/](evaluation/README.md) | Metrics, benchmarks, comparisons and review reports |
+| [configs/](configs/) | Inference defaults and evaluation protocols |
+| [tests/](tests/) | Unit, integration and V5 regression checks |
+| [tools/](tools/README.md) | Documentation, asset verification and release tooling |
+| [docker/](docker/README.md) · [release/](release/README.md) | Container builds, model cards and checksums |
+| [experiments/](experiments/README.md) | Archived alternatives excluded from inference |
 
 ## Develop and reproduce
 
-1. Start with the [Docker runtime](docs/docker/README.md) for inference or prepare the Python environment described there.
-2. Run `python -m unittest discover -s tests` and `python scripts/release/check_docs.py` from the repository root.
-3. Follow the [fine-tuning guide](docs/fine-tuning/README.md) to prepare crops, train a verifier and calibrate on development identities.
-4. Compare candidates on fixed proposals and labeled vehicles. Regenerate the charts with `python scripts/release/figures.py`.
+For a source checkout, use Python 3.13 and FFmpeg. The [Docker quick start](#quick-start) is the shortest path to inference with weights included. To work on the code, create a virtual environment and run the following from the repository root.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[inference,development]'
+trafficvision --help
+python -m unittest discover -s tests
+python tools/documentation/check_docs.py
+```
+
+Install `.[inference,training]` in editable mode for the [training recipes](training/README.md). For matching CUDA builds use the [pinned runtime](docker/requirements-v5.txt). The CLI requires [verified assets](release/README.md) for video processing. Set `TRAFFICVISION_ASSETS` to a directory containing the seven files in the manifest layout. For a non-editable install, set `TRAFFICVISION_ROOT` to the checkout containing the inference config and baseline.
 
 <a id="engineering"></a>
 

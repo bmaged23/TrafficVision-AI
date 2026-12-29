@@ -1,16 +1,17 @@
+export PYTHONPATH := $(CURDIR)/src:$(PYTHONPATH)
 PYTHON ?= python3
-RUNTIME ?= .venv-local-gpu/bin/python
+RUNTIME ?= $(PYTHON)
 .PHONY: verify test docs image
 
 verify:
-	$(PYTHON) scripts/release/v5_artifacts.py verify
+	$(PYTHON) tools/publishing/v5_artifacts.py verify
 
 test:
 	$(RUNTIME) -m unittest discover -s tests
 
 docs:
-	$(RUNTIME) scripts/release/figures.py
-	$(RUNTIME) scripts/release/check_docs.py
+	$(RUNTIME) tools/documentation/figures.py
+	$(RUNTIME) tools/documentation/check_docs.py
 
 image: verify
 	docker build -t trafficvision-v5 .

@@ -25,8 +25,8 @@ jobs:
       - name: Run unit tests and check documentation offline
         run: |
           docker run --rm --network none --user 1000:1000 --read-only --tmpfs /tmp \
-            -v "$GITHUB_WORKSPACE:/src:ro" -w /src --entrypoint sh trafficvision:test \
-            -ec 'python -m unittest discover -s tests && python scripts/release/check_docs.py'
+            -v "$GITHUB_WORKSPACE:/src:ro" -w /src -e PYTHONPATH=/src/src --entrypoint sh trafficvision:test \
+            -ec 'python -m unittest discover -s tests && python tools/documentation/check_docs.py'
       - name: Smoke test the packaged CLI
         run: docker run --rm --network none trafficvision:test --help
 

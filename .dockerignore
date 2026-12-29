@@ -1,18 +1,7 @@
 **
 !Dockerfile
-!trafficvision/api.py
 !release/v5-manifest.json
-!scripts/release/v5_artifacts.py
 !docker/requirements-v5.txt
-!scripts/annotate_traffic_v5.py
-!scripts/annotate_traffic_video.py
-!scripts/v5_train_verifier.py
-!trafficvision/overlay.py
-!trafficvision/plate_ocr.py
-!trafficvision/plate_selection.py
-!trafficvision/v5_recovery.py
-!trafficvision/v5_temporal.py
-!configs/video-demo.json
 !docs/v5-baseline.json
 !data/staged/vehicle-runs-rfdetr-v1/best_vehicle_rfdetr_medium.pth
 !data/staged/v4/download/plate_v4/weights/best.pt
@@ -22,3 +11,7 @@
 !experiments/m2/ocr-model/best.keras
 !experiments/m2/ocr-blend-v4e3-a70/model.keras
 !release/v5-public.json
+!src/trafficvision/**/*.py
+!tools/publishing/v5_artifacts.py
+!configs/inference/video-demo.json
+**/__pycache__

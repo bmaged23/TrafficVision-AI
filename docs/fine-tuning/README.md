@@ -13,28 +13,28 @@ Stage crops and a CSV with `file,label,group,split` columns. File paths are rela
 From the repository root, with the local training environment active, fit a new linear-head checkpoint. TorchVision needs the ImageNet weights in its cache or access to retrieve them.
 
 ```bash
-python scripts/v5_train_verifier.py \
+python -m training.plate_verification.train \
   data/staged/v5/expanded/reviewed.csv data/staged/v5/experiments/verifier.pt \
   --pretrained --device cuda:0 --epochs 10 --batch-size 32 --seed 0
 ```
 
-The [trainer](../../scripts/v5_train_verifier.py) records architecture, class mapping, input size and normalization in the checkpoint. It selects the epoch with highest validation balanced accuracy, the mean of recall across the two classes. This command trains a compatible model on the chosen reviewed manifest. It uses a different recipe from the frozen vertical run.
+The [trainer](../../training/plate_verification/train.py) records architecture, class mapping, input size and normalization in the checkpoint. It selects the epoch with highest validation balanced accuracy, the mean of recall across the two classes. This command trains a compatible model on the chosen reviewed manifest. It uses a different recipe from the frozen vertical run.
 
 ## Reproduce the vertical experiment
 
-The [scale training script](../../scripts/v5_scale.py) uses the expanded reviewed training crops plus auxiliary OCR crops as positives and upper vehicle crops from BDD training images as weak negatives. It weights auxiliary examples at 0.15 relative to the reviewed crops. For the vertical variant it adds hard negative regions with original, 8-pixel and 14-pixel views at weight 0.5, plus vertical-slot negatives with weight 0.22. The features are frozen. The script fits the head with AdamW at learning rate 0.01 for 50 passes through the assembled feature matrix using seed 41.
+The [scale training script](../../training/plate_verification/train_vertical.py) uses the expanded reviewed training crops plus auxiliary OCR crops as positives and upper vehicle crops from BDD training images as weak negatives. It weights auxiliary examples at 0.15 relative to the reviewed crops. For the vertical variant it adds hard negative regions with original, 8-pixel and 14-pixel views at weight 0.5, plus vertical-slot negatives with weight 0.22. The features are frozen. The script fits the head with AdamW at learning rate 0.01 for 50 passes through the assembled feature matrix using seed 41.
 
-Stage the expanded review manifest and crops, `data/staged/ocr-finetune/`, `data/staged/vehicle-finetune/dataset/` and the local inputs referenced by the [hard-region](../../scripts/v5_hard.py) and [vertical-slot](../../scripts/v5_jeep.py) scripts. The following command writes `data/staged/v5/vertical/trial.pt` and auxiliary provenance. Run it in a scratch copy of the staged tree to preserve the frozen artifact.
+Stage the expanded review manifest and crops, `data/staged/ocr-finetune/`, `data/staged/vehicle-finetune/dataset/` and the local inputs referenced by the [hard-region](../../datasets/hard_negative_mining/regions.py) and [vertical-slot](../../datasets/hard_negative_mining/vertical_slots.py) scripts. The following command writes `data/staged/v5/vertical/trial.pt` and auxiliary provenance. Run it in a scratch copy of the staged tree to preserve the frozen artifact.
 
 ```bash
-python scripts/v5_scale.py --vertical
+python -m training.plate_verification.train_vertical --vertical
 ```
 
 Regenerate replay scores with the new weights before recalibrating. Keep calibration and test identities out of training, record the checkpoint digest, and evaluate against the same proposals and labeled clips before changing defaults. The original weights and replay inputs are indexed in the [frozen manifest](../v5-baseline.json).
 
 ## Detector training tools
 
-Use the [crop builder](../../scripts/build_plate_crops.py) to carry plate annotations into vehicle crops. It uses the [detector scoring helper](../../scripts/score_plate_detectors.py) to check candidate negatives. Review the split manifests before running the [plate detector trainer](../../scripts/train_plate_detector.py). Training data and intermediate checkpoints are separate from the source distribution.
+Use the [crop builder](../../datasets/preparation/plate_crops.py) to carry plate annotations into vehicle crops. It uses the [detector scoring helper](../../evaluation/metrics/plate_detection.py) to check candidate negatives. Review the split manifests before running the [plate detector trainer](../../training/plate_detection/train_custom.py). Training data and intermediate checkpoints are separate from the source distribution.
 
 For the separately trained components, see the [V4 plate detector notes](../PLATE-V4.md), [RF-DETR vehicle card](../model-cards/vehicle-rfdetr-medium.md) and [plate OCR card](../model-cards/plate-ocr-cct-s.md).
 
@@ -80,7 +80,7 @@ Create `models.json` with paths to trusted local detectors. The second model pro
 Run a small smoke test before processing the full training and validation sets. Use fresh output directories for each attempt.
 
 ```bash
-python scripts/build_plate_crops.py --dataset data/plates --splits train val \
+python -m datasets.preparation.plate_crops --dataset data/plates --splits train val \
   --vehicle-model weights/best_vehicle_rfdetr_medium.pth \
   --models models.json --ours primary --second second \
   --out data/crops-smoke --limit 50 --seed 42
@@ -93,20 +93,20 @@ Inspect `manifest.jsonl` and sample positive, easy negative and hard negative cr
 **The preparation command removes excluded files when run without `--dry-run`.** Keep the original crops intact. Start with a dry run, inspect counts, then prepare a new working copy.
 
 ```bash
-python scripts/train_plate_detector.py prepare --root data/crops-full --dry-run
+python -m training.plate_detection.train_custom prepare --root data/crops-full --dry-run
 ```
 
 The default hard-negative cap is 15% of positive crops per split. For `uae` and `open_images` sources the script excludes uncertain hard negatives at primary confidence 0.30 or above. Review these source names if using a different collection.
 
 ```bash
 test ! -e data/crops-work && cp -a data/crops-full data/crops-work && \
-  python scripts/train_plate_detector.py prepare --root "$PWD/data/crops-work"
+  python -m training.plate_detection.train_custom prepare --root "$PWD/data/crops-work"
 ```
 
 Check `prepare-report.json` and `data.yaml`. Choose a new run name since the trainer permits reuse. Supply your trusted starting checkpoint.
 
 ```bash
-python scripts/train_plate_detector.py train --root "$PWD/data/crops-work" \
+python -m training.plate_detection.train_custom train --root "$PWD/data/crops-work" \
   --init weights/primary.pt --out "$PWD/runs" --name plate-candidate-01 \
   --epochs 12 --patience 4 --imgsz 640 --batch 32 --workers 2 \
   --device 0 --lr0 0.0003 --close-mosaic 3
@@ -144,7 +144,7 @@ The frozen vertical recipe uses a 576-feature MobileNetV3-Small representation, 
 4. Save the cutoff with the checkpoint and validation report. V5 has no cutoff flag. A different head passed via `--verifier` still uses the installed cutoff unless you also provide a separate baseline file in an experimental environment.
 5. Freeze settings before replaying the test clips. Record false positives per minute, track recall and exact OCR matches against labels.
 
-The [historical calibration script](../../scripts/v5_calibrate.py) expects `data/staged/v5/us` crops and annotations, `minute.jsonl`, the pilot, expanded and vertical checkpoints and paired replay CSVs. Once staged, `python scripts/v5_calibrate.py --vertical` writes `V5-calibration.csv` and `V5-scaled-decisions.csv` under `data/staged/v5/vertical`. Use an isolated copy because these filenames are reused.
+The [historical calibration script](../../evaluation/benchmarks/calibrate.py) expects `data/staged/v5/us` crops and annotations, `minute.jsonl`, the pilot, expanded and vertical checkpoints and paired replay CSVs. Once staged, `python -m evaluation.benchmarks.calibrate --vertical` writes `V5-calibration.csv` and `V5-scaled-decisions.csv` under `data/staged/v5/vertical`. Use an isolated copy because these filenames are reused.
 
 ### 6. Adapt the OCR reader
 

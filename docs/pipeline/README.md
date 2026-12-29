@@ -14,7 +14,7 @@ For local inference, run from the repository root with the local GPU environment
 The annotator checks that all four files exist before opening the input. Supply equivalent local artifacts with `--vehicle-model`, `--plate-model`, `--verifier` or `--ocr-model` as needed. The frozen cutoff comes from [the baseline manifest](../v5-baseline.json), so alternate verifier checkpoints require independent calibration before using their results.
 
 ```bash
-python scripts/annotate_traffic_v5.py \
+python -m trafficvision.cli.annotate \
   data/staged/video-demo/traffic-full.mp4 data/staged/v5/demo-v5.mp4 \
   --device cuda:0 --seconds 60
 ```
@@ -32,4 +32,4 @@ Omit `--seconds` to process the full input. Use `--device cpu` with a compatible
 4. OCR batches accepted crops at least 25 pixels wide across up to 16 frames. The overlay displays a voted reading once a vehicle has three nonempty reads. Plate boxes can appear before the text or below the OCR width cutoff.
 5. The encoder streams the overlay at the reported source frame rate to an H.264 MP4. The command processes each decoded frame and the generated MP4 carries a video stream only.
 
-See the [V5 annotator](../../scripts/annotate_traffic_v5.py), [video settings](../../configs/video-demo.json), [proposal selection](../../trafficvision/plate_selection.py) and [temporal recovery](../../trafficvision/v5_recovery.py). For the underlying replay and crop retention figures, see [evaluation](../evaluation/README.md).
+See the [V5 annotator](../../src/trafficvision/cli/annotate.py), [video settings](../../configs/inference/video-demo.json), [proposal selection](../../src/trafficvision/detection/selection.py) and [temporal recovery](../../src/trafficvision/verification/recovery.py). For the underlying replay and crop retention figures, see [evaluation](../evaluation/README.md).

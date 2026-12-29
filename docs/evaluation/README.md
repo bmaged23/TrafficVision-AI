@@ -16,7 +16,7 @@ The calibration script splits 222 annotated US plate crops by normalized plate i
 | Scale, frozen vertical checkpoint | 0.5000 | 125/152 | 2,948 |
 | Scale, frozen vertical checkpoint | 0.1380 | 142/152 (93.4%) | 3,310 |
 
-The exact selected cutoff is 0.13802316784858704. This test measures retention of supplied plate crops. The positive-only set cannot estimate false acceptance, and the video count includes repeat observations of the same vehicle. The separate 14-crop pilot validation accepted all seven plates and rejected five of seven nonplates at the 0.5 cutoff. See the [frozen baseline manifest](../v5-baseline.json) and [calibration procedure](../../scripts/v5_calibrate.py).
+The exact selected cutoff is 0.13802316784858704. This test measures retention of supplied plate crops. The positive-only set cannot estimate false acceptance, and the video count includes repeat observations of the same vehicle. The separate 14-crop pilot validation accepted all seven plates and rejected five of seven nonplates at the 0.5 cutoff. See the [frozen baseline manifest](../v5-baseline.json) and [calibration procedure](../../evaluation/benchmarks/calibrate.py).
 
 
 ![Positive crop retention](../assets/model_comparison.svg)
@@ -36,15 +36,15 @@ These are operational counts from the proposal replay. Judging whether recovered
 With the original artifacts staged, run from the repository root. Calibration rewrites the staged vertical CSVs. Preserve the frozen copies before rerunning it.
 
 ```bash
-.venv-local-gpu/bin/python scripts/v5_calibrate.py --vertical
-.venv-local-gpu/bin/python scripts/v5_recovery_check.py
+.venv-local-gpu/bin/python -m evaluation.benchmarks.calibrate --vertical
+.venv-local-gpu/bin/python -m evaluation.benchmarks.recovery
 ```
 
 Calibration expects `data/staged/v5/us/`, `minute.jsonl`, the pilot, expanded and vertical checkpoints, and expanded and vertical `V5-replay.csv` files. Recovery expects the frozen `baseline-vertical/` manifest and scaled decisions, the same minute proposals, and `check/street.jsonl` and `check/highway.jsonl` under `data/staged/v5/`.
 
 ## Labeled evaluation
 
-Keep clips, related sequences and identities together when splitting data. Freeze the checkpoint and thresholds before evaluating a new camera or clip. Review original frames independently and record empty reviewed frames. Record full-resolution plate boxes and stable anonymous vehicle IDs. The [plate video benchmark](../../scripts/plate_video_benchmark.py) documents the labeled JSONL schema and reports one-to-one matching at IoU 0.5 and visible-track recall when given compatible candidate JSONL and `--labels`. The V5 annotator CSV holds accepted boxes only and uses a different schema.
+Keep clips, related sequences and identities together when splitting data. Freeze the checkpoint and thresholds before evaluating a new camera or clip. Review original frames independently and record empty reviewed frames. Record full-resolution plate boxes and stable anonymous vehicle IDs. The [plate video benchmark](../../evaluation/benchmarks/video.py) documents the labeled JSONL schema and reports one-to-one matching at IoU 0.5 and visible-track recall when given compatible candidate JSONL and `--labels`. The V5 annotator CSV holds accepted boxes only and uses a different schema.
 
 Report box precision and recall with raw TP, FP and FN counts. For OCR, distinguish exact match on reference crops from exact match on matched pipeline detections, and count detector misses when reporting end-to-end plate reading. Report the oriented subset, readability criteria and denominators alongside any metric. Earlier experiments and dataset audits are indexed in [project status](../STATUS.md).
 
@@ -77,12 +77,12 @@ cat > "$work/labels.jsonl" <<'JSON'
 {"frame":0,"plates":[{"id":"a","box":[60,70,120,90]}]}
 {"frame":1,"plates":[]}
 JSON
-python3 scripts/plate_video_benchmark.py "$work/audit.jsonl" --labels "$work/labels.jsonl" --min-width 8
+python3 evaluation/benchmarks/video.py "$work/audit.jsonl" --labels "$work/labels.jsonl" --min-width 8
 ```
 
 Expected result: one true positive, one false positive, zero misses, 50% precision, 100% box recall and 100% visible-track recall. The second frame is essential. Leaving empty frames out of the labels hides false positives.
 
-The [scorer](../../scripts/plate_video_benchmark.py) accepts candidates marked `ocr_eligible` or `detection_only`. It filters by width, processes predictions in descending score order and assigns each to the remaining ground-truth plate with greatest IoU when IoU ≥ 0.50. A second detection of a matched plate counts as a false positive unless it matches another reference. The scorer expects candidate JSONL. The packaged V5 CSV is an observation log and does not contain rejected proposals or every vehicle box.
+The [scorer](../../evaluation/benchmarks/video.py) accepts candidates marked `ocr_eligible` or `detection_only`. It filters by width, processes predictions in descending score order and assigns each to the remaining ground-truth plate with greatest IoU when IoU ≥ 0.50. A second detection of a matched plate counts as a false positive unless it matches another reference. The scorer expects candidate JSONL. The packaged V5 CSV is an observation log and does not contain rejected proposals or every vehicle box.
 
 ### Design a held-out comparison
 

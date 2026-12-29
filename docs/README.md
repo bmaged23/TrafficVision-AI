@@ -15,9 +15,12 @@
 
 | Directory | Contents |
 | --- | --- |
-| `trafficvision/` | Python API, rendering, plate selection, recognition and temporal checks |
-| [scripts](../scripts/README.md) | Video entry points, crop preparation, training, calibration and release tooling |
-| `configs/` and `data/manifests/` | Reproducible configuration and validation lists |
+| `src/trafficvision/` | Python API, rendering, plate selection, recognition and temporal checks |
+| [Datasets](../datasets/README.md) | Validation lists, crop preparation and mining |
+| [Training](../training/README.md) | Model-specific recipes and code |
+| [Evaluation](../evaluation/README.md) | Metrics, benchmarks and reporting |
+| [Tools](../tools/README.md) | Documentation and release tooling |
+| `configs/` and `datasets/manifests/` | Reproducible configuration and validation lists |
 | [release](../release/README.md) | Frozen model hashes, source verification and model cards |
 | [docker](../docker/README.md) | Runtime image overview, dependency pins and CI build |
 | `tests/` | Inference, training data and API regression tests |

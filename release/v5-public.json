@@ -55,7 +55,7 @@
     }
   },
   "runtime_source": {
-    "configs/video-demo.json": {
+    "configs/inference/video-demo.json": {
       "sha256": "dba5e8098a53c6241f9ab48aa49e502e85c352187a58d1166b2da88150e06685",
       "bytes": 577
     },
@@ -63,37 +63,89 @@
       "sha256": "4253ed5bdfeccf955b88d9a73b06ac62c5cea8cf733ab8e25fb341d82af7ae2a",
       "bytes": 1093
     },
-    "scripts/annotate_traffic_v5.py": {
-      "sha256": "b512e12975cac790b58cb34a4b3d745170dd8ccbe644e3abcbbf17941e6fa611",
-      "bytes": 10768
+    "src/trafficvision/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
     },
-    "scripts/annotate_traffic_video.py": {
-      "sha256": "e6338d9f12afa04cd4cdaa8bfeff034716ba99f0112473c2b4985baca778dbfe",
-      "bytes": 14889
+    "src/trafficvision/api.py": {
+      "sha256": "705fb07b90f2e774a30958b64d95101e0844a2834da8aac0536792a1f184d78d",
+      "bytes": 1880
     },
-    "scripts/v5_train_verifier.py": {
-      "sha256": "2f730b36351661f388340c2a7dd49a5aa5a33351f288223f9752c01658c26dad",
-      "bytes": 7209
+    "src/trafficvision/cli/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
     },
-    "trafficvision/overlay.py": {
-      "sha256": "48542f6d85c2ee8739bf555917c16aa0e1717bca50285b3929d590577c5b9f6a",
-      "bytes": 3912
+    "src/trafficvision/cli/annotate.py": {
+      "sha256": "bcf22f024eac03ba37f61faa9fdba18095329d520ddbad13dbf4a161b3c2e1d0",
+      "bytes": 145
     },
-    "trafficvision/plate_ocr.py": {
-      "sha256": "2627e8c5398a705d92d6f6fe7ca675048eeb6e3c7b142cc933d2382e31f0bc82",
-      "bytes": 4542
+    "src/trafficvision/detection/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
     },
-    "trafficvision/plate_selection.py": {
-      "sha256": "f541829d3cf18e6b7ad1cc05e63a63628cafafae882dafe04e19211f93f8e7d6",
-      "bytes": 2312
+    "src/trafficvision/detection/plate.py": {
+      "sha256": "26030e15ea6ab3162a30d9edf9162303e2f2bc55fa289c883cbe8aa80d326319",
+      "bytes": 2970
     },
-    "trafficvision/v5_recovery.py": {
-      "sha256": "02829408ea20a204dc3960efa8796af187a488adbb9cb9941095b0b1a2f0c3ad",
-      "bytes": 4586
+    "src/trafficvision/detection/selection.py": {
+      "sha256": "cb5e80a6aa7383bb521a1fd75710ef329c95855ba5821e6523ba83344165b300",
+      "bytes": 2566
     },
-    "trafficvision/v5_temporal.py": {
-      "sha256": "d65b82f5e0f0c331edaef8dcca214329dace8aa7e7cffd565e7afc1aa2a9e3c9",
-      "bytes": 2372
+    "src/trafficvision/detection/vehicle.py": {
+      "sha256": "c5fc8cf500dd8d5e07a48b5501664834d7fa0d9c2aa14949259c96dadac61389",
+      "bytes": 1193
+    },
+    "src/trafficvision/paths.py": {
+      "sha256": "3a2a87f4f44e68aa2b57dc291a5b68c4deae276ccf0f299d84673a8234846df1",
+      "bytes": 718
+    },
+    "src/trafficvision/pipeline/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "src/trafficvision/pipeline/video.py": {
+      "sha256": "aa7f14c8ee21d5f094d376dcb0d1fa46d5c1da10a539e695c8eb7200ececc7ab",
+      "bytes": 12480
+    },
+    "src/trafficvision/recognition/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "src/trafficvision/recognition/ocr.py": {
+      "sha256": "0492cc2d232dc32877ba0ddf8bad5ca786f2b5b76b1e085652671b86ca3abd09",
+      "bytes": 6000
+    },
+    "src/trafficvision/tracking/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "src/trafficvision/tracking/bytetrack.py": {
+      "sha256": "90059a44fca3dae88ae1a8504ede9793fefcc2e579c1e593cc9213b613d2136c",
+      "bytes": 2205
+    },
+    "src/trafficvision/verification/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "src/trafficvision/verification/model.py": {
+      "sha256": "19b99982408be8e39215323dddde4c3005a1f31752cbf5bb4e34fe4221ffb336",
+      "bytes": 1521
+    },
+    "src/trafficvision/verification/recovery.py": {
+      "sha256": "f716463abc80d4b8d7e9ba400850f207e9b85bda5c357d4aa2cdeabc33a000ef",
+      "bytes": 5016
+    },
+    "src/trafficvision/verification/temporal.py": {
+      "sha256": "eeb520becfd4364a7c4476cc34e71ac23bef2827e888901f804f4db85bb0f5fd",
+      "bytes": 2439
+    },
+    "src/trafficvision/visualization/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "src/trafficvision/visualization/overlay.py": {
+      "sha256": "84ca94768876e9d5235d0f03b3c6437a5723c24d030d069cb9b14834dce4fe35",
+      "bytes": 4158
     }
   }
 }

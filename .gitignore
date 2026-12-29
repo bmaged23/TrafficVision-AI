@@ -26,3 +26,7 @@ __pycache__/
 /AGENTS.md
 /CHROME-AGENT-README.md
 .pytest_cache/
+/build/
+*.egg-info/
+.ruff_cache/
+/runs/

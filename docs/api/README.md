@@ -6,8 +6,11 @@ Call from the repository root using the [inference environment](../docker/README
 from trafficvision.api import annotate_video
 
 path = annotate_video(
-    "traffic.mp4", "out/annotated.mp4",
-    device="cuda:0", seconds=30, log_csv="out/plates.csv",
+    "traffic.mp4",
+    "out/annotated.mp4",
+    device="cuda:0",
+    seconds=30,
+    log_csv="out/plates.csv",
 )
 print(path)
 ```
@@ -17,7 +20,7 @@ Omit `seconds` for the whole clip. Omit `log_csv` to avoid writing plate text se
 ## Command line
 
 ```bash
-python scripts/annotate_traffic_v5.py traffic.mp4 out/annotated.mp4 --device cuda:0 --log-csv out/plates.csv
+python -m trafficvision.cli.annotate traffic.mp4 out/annotated.mp4 --device cuda:0 --log-csv out/plates.csv
 ```
 
 The underlying CLI can overwrite outputs. Use trusted video inputs with even dimensions and a constant frame rate. The encoder writes silent H.264. Process independent shots separately to reset tracking at cuts.
@@ -91,8 +94,12 @@ from trafficvision.api import annotate_video
 
 for clip in sorted(Path("input").glob("*.mp4")):
     try:
-        result = annotate_video(clip, Path("output") / clip.name,
-                                device="cuda:0", log_csv=Path("output") / f"{clip.stem}.csv")
+        result = annotate_video(
+            clip,
+            Path("output") / clip.name,
+            device="cuda:0",
+            log_csv=Path("output") / f"{clip.stem}.csv",
+        )
     except (OSError, ValueError, CalledProcessError, RuntimeError) as error:
         print(clip.name, "failed", error)
     else:
@@ -107,4 +114,4 @@ for clip in sorted(Path("input").glob("*.mp4")):
 | `CalledProcessError` | Inspect worker stderr for missing assets, decode failures, CUDA errors or FFmpeg errors. |
 | `RuntimeError` or filesystem error | Verify nonempty encoder output, free space and hard-link support on the destination volume. |
 
-[Implementation](../../trafficvision/api.py) · [Container setup](../docker/README.md) · [Configuration](../configuration/README.md)
+[Implementation](../../src/trafficvision/api.py) · [Container setup](../docker/README.md) · [Configuration](../configuration/README.md)

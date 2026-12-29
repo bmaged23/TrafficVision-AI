@@ -20,12 +20,11 @@ RUN python -m pip install --no-cache-dir --only-binary=:all: \
         -r /tmp/requirements-v5.txt \
     && python -m pip check
 
-COPY scripts/annotate_traffic_v5.py scripts/annotate_traffic_video.py scripts/v5_train_verifier.py scripts/
-COPY trafficvision/api.py trafficvision/
+ENV PYTHONPATH=/app/src
+COPY src/trafficvision/ src/trafficvision/
 COPY release/v5-manifest.json release/
-COPY scripts/release/v5_artifacts.py scripts/release/
-COPY trafficvision/overlay.py trafficvision/plate_ocr.py trafficvision/plate_selection.py trafficvision/v5_recovery.py trafficvision/v5_temporal.py trafficvision/
-COPY configs/video-demo.json configs/
+COPY tools/publishing/v5_artifacts.py tools/publishing/
+COPY configs/inference/video-demo.json configs/inference/
 COPY docs/v5-baseline.json docs/
 
 COPY data/staged/vehicle-runs-rfdetr-v1/best_vehicle_rfdetr_medium.pth data/staged/vehicle-runs-rfdetr-v1/
@@ -35,7 +34,7 @@ COPY data/staged/ocr-finetune/models/model.yaml data/staged/ocr-finetune/models/
 COPY experiments/m2/ocr-model/best.keras experiments/m2/ocr-model/
 COPY experiments/m2/ocr-blend-v4e3-a70/model.keras experiments/m2/ocr-blend-v4e3-a70/
 
-RUN --network=none python scripts/release/v5_artifacts.py verify
-RUN --network=none python scripts/annotate_traffic_v5.py --help \
+RUN --network=none python tools/publishing/v5_artifacts.py verify
+RUN --network=none python -m trafficvision.cli.annotate --help \
     && rm -rf /tmp/Ultralytics /tmp/matplotlib /tmp/trafficvision-cache
-ENTRYPOINT ["python", "/app/scripts/annotate_traffic_v5.py", "--device", "cuda:0"]
+ENTRYPOINT ["python", "-m", "trafficvision.cli.annotate", "--device", "cuda:0"]

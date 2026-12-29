@@ -1,13 +1,13 @@
 # Training and evaluating the four V5 components
 
-Run from the repository root in an isolated training environment. Start with the [runtime versions](../docker/requirements-v5.txt) and a compatible PyTorch build. Add `pycocotools` for vehicle metrics and `fast-plate-ocr[train]==1.1.0` for OCR. The inference container does not include this workspace.
+Run modules from the repository root in an isolated environment after [installing the project](../README.md#develop-and-reproduce) with the inference and training extras. Start with the [runtime versions](../docker/requirements-v5.txt) and a compatible PyTorch build. Add `pycocotools` for vehicle metrics and `fast-plate-ocr[train]==1.1.0` for OCR. The inference container does not include this workspace.
 
 | Stage | Implementation | Evidence |
 | --- | --- | --- |
-| Vehicle detection | [RF-DETR training and three-model scorer](vehicles.py), reconstructed from the run settings | [Vehicle test](../docs/evaluation/README.md#model-selection) |
-| Plate proposals | [Original V4 job](plate_detector.py), adapted for extracted files and a configurable output directory | [Matched crop test](../release/huggingface/cards/yolo26n-plate-detection.md) |
-| Verification | [Original vertical experiment](../scripts/v5_scale.py) and [calibration](../scripts/v5_calibrate.py) | [Retention and replay](../docs/evaluation/README.md) |
-| OCR | [Original synthetic generator](synth_plates_v4.py) and [reconstructed CCT-S training, blending and scoring](ocr.py) | [External and local tests](../docs/model-cards/plate-ocr-cct-s.md) |
+| Vehicle detection | [RF-DETR training and three-model scorer](vehicle_detection/workflow.py), reconstructed from the run settings | [Vehicle test](../docs/evaluation/README.md#model-selection) |
+| Plate proposals | [Original V4 job](plate_detection/train.py), adapted for extracted files and a configurable output directory | [Matched crop test](../release/huggingface/cards/yolo26n-plate-detection.md) |
+| Verification | [Original vertical experiment](../training/plate_verification/train_vertical.py) and [calibration](../evaluation/benchmarks/calibrate.py) | [Retention and replay](../docs/evaluation/README.md) |
+| OCR | [Original synthetic generator](plate_recognition/generate.py) and [reconstructed CCT-S training, blending and scoring](plate_recognition/workflow.py) | [External and local tests](../docs/model-cards/plate-ocr-cct-s.md) |
 
 ## Dataset sources
 
@@ -26,20 +26,20 @@ These are source catalogs. The private split manifests, crops, intermediate weig
 Prepare RF-DETR COCO directories `train`, `valid` and `test` with `_annotations.coco.json` in each. Use bicycle, car, motorcycle, bus and truck in that order. Select the EMA checkpoint on validation. Set `BEST` to its path. Run each scorer on the same test directory.
 
 ```bash
-python training/vehicles.py train data/vehicles --output runs/vehicles
-python training/vehicles.py evaluate data/vehicles/test --model yolo
-python training/vehicles.py evaluate data/vehicles/test --model base
-python training/vehicles.py evaluate data/vehicles/test --model adapted --weights "$BEST"
+python -m training.vehicle_detection.workflow train data/vehicles --output runs/vehicles
+python -m training.vehicle_detection.workflow evaluate data/vehicles/test --model yolo
+python -m training.vehicle_detection.workflow evaluate data/vehicles/test --model base
+python -m training.vehicle_detection.workflow evaluate data/vehicles/test --model adapted --weights "$BEST"
 ```
 
 The scorer reports five-class COCO AP, then collapses cars, buses and trucks into one category and counts matches at IoU 0.50 and confidence 0.25. It uses each RF-DETR checkpoint's configured inference resolution. Hardware, batching, preprocessing and library defaults may differ from the original two-T4 job.
 
 ## Plate proposals
 
-Use a **fresh scratch copy** of combined-v3. The script adds 5,345 degraded copies to `images/train` and matching YOLO labels under `labels/train`. It checks the original train/val/test counts of 26,725/3,338/3,573. Supply your own round-one plate checkpoint. For other split sizes use the [general trainer](../scripts/train_plate_detector.py).
+Use a **fresh scratch copy** of combined-v3. The script adds 5,345 degraded copies to `images/train` and matching YOLO labels under `labels/train`. It checks the original train/val/test counts of 26,725/3,338/3,573. Supply your own round-one plate checkpoint. For other split sizes use the [general trainer](../training/plate_detection/train_custom.py).
 
 ```bash
-python training/plate_detector.py data/scratch/combined-v3 round1.pt runs/plate-v4
+python -m training.plate_detection.train data/scratch/combined-v3 round1.pt runs/plate-v4
 ```
 
 After validation selection the job scores both checkpoints on the same test split and writes `comparison.json`. Use an unused output path. Never rerun augmentation on an already modified copy.
@@ -49,22 +49,22 @@ After validation selection the job scores both checkpoints on the same test spli
 Follow the [staging and hard-negative recipe](../docs/fine-tuning/README.md). These historical scripts require the reviewed workspace and replay caches. Regenerate scores for the candidate before calibration.
 
 ```bash
-python scripts/v5_scale.py --vertical
-python scripts/v5_calibrate.py --vertical
+python -m training.plate_verification.train_vertical --vertical
+python -m evaluation.benchmarks.calibrate --vertical
 ```
 
-Keep the deployed weights separate. Use the [standalone trainer](../scripts/v5_train_verifier.py) for a new labeled CSV without historical caches.
+Keep the deployed weights separate. Use the [standalone trainer](../training/plate_verification/train.py) for a new labeled CSV without historical caches.
 
 ## OCR
 
 Supply `models/model.yaml`, `models/plate.yaml` and `models/pretrained.keras` under `data/ocr`. Use CSV headers `image_path,plate_text` with paths relative to each CSV. The generator produces `labels.csv`. Map `file` to the image path and `text` to the reference when combining generated and real training rows. Use only real validation images.
 
 ```bash
-python training/synth_plates_v4.py --out data/ocr/synthetic --n 300000 --seed 1
-python training/ocr.py train data/ocr runs/ocr
-python training/ocr.py blend data/ocr/models/pretrained.keras "$EPOCH3" runs/blend.keras
+python -m training.plate_recognition.generate --out data/ocr/synthetic --n 300000 --seed 1
+python -m training.plate_recognition.workflow train data/ocr runs/ocr
+python -m training.plate_recognition.workflow blend data/ocr/models/pretrained.keras "$EPOCH3" runs/blend.keras
 for model in data/ocr/models/pretrained.keras "$EPOCH3" runs/blend.keras; do
-  python training/ocr.py evaluate "$model" data/ocr/models/plate.yaml data/ocr/test.csv
+  python -m training.plate_recognition.workflow evaluate "$model" data/ocr/models/plate.yaml data/ocr/test.csv
 done
 ```
 
