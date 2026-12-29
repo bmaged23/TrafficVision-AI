@@ -18,7 +18,15 @@
 
 </div>
 
-A grille can look like a plate in a single frame. TrafficVision checks each proposal inside a tracked vehicle, uses nearby frames to recover brief misses and combines OCR readings into one vote per track. It writes an annotated MP4 and, optionally, a CSV of observations.
+## Project overview
+
+TrafficVision AI turns recorded road footage into an annotated video and an optional CSV of plate observations. You can follow each vehicle through a scene, see which plate belongs to its track and inspect the readings behind the displayed text. Tracking IDs are local to the clip.
+
+A single frame can be misleading. A grille can resemble a plate, and glare can hide a character a moment later. V5 searches for plates inside each vehicle at the source resolution, checks likely matches against plate lookalikes and uses nearby frames to recover brief gaps. Once a track has three nonempty OCR readings, the overlay shows its leading vote. The vote can change as clearer views arrive.
+
+In the demo, match the ID above a vehicle to the same ID in the right-hand panel. The CSV lets you review the individual observations and see when the vote changed.
+
+**[Run V5 on your own video →](#quick-start)** · [Explore the pipeline](#architecture) · [See evaluation results](#evaluation)
 
 <p align="center"><img src="docs/assets/at_a_glance.svg" width="100%" alt="V5 retained 142 of 152 positive crops. Two T4s processed 35,964 frames at 5.7 fps."></p>
 
@@ -31,62 +39,12 @@ A grille can look like a plate in a single frame. TrafficVision checks each prop
 
 ## Contents
 
-[Docker](#docker) · [API](#api) · [Configuration](#configuration) · [Architecture](#architecture) · [Training](#training) · [Evaluation](#evaluation) · [Design decisions](#design-decisions) · [Models](#frozen-models) · [Performance](#performance) · [CI/CD](#cicd) · [Reproduce](#develop-and-reproduce) · [Repository](#repository-structure) · [License](#license-and-attribution)
-
-## Docker
-
-**[Open the public Docker image](https://hub.docker.com/r/bmaged23/trafficvision)** · [View tags](https://hub.docker.com/r/bmaged23/trafficvision/tags) · [Build guide](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/docker/README.md)
-
-Use Docker on Linux x86-64 with an NVIDIA GPU and a compatible driver. Choose an even-sized, constant-frame-rate video. Use fresh output names because the CLI can overwrite files. The image includes the models and can process video offline after the initial pull.
-
-```bash
-docker pull bmaged23/trafficvision:v5
-mkdir -p input output
-# Place clip.mp4 in input before running.
-docker run --rm --gpus all --network none \
-  --user "$(id -u):$(id -g)" \
-  -v "$PWD/input:/input:ro" -v "$PWD/output:/output" \
-  bmaged23/trafficvision:v5 /input/clip.mp4 /output/annotated.mp4 --seconds 10 --log-csv /output/plates.csv
-```
-
-The output MP4 preserves the source frame rate and contains no audio. The CSV records plate boxes, scores, text and the current vote for each accepted observation.
-
-Open `output/annotated.mp4` and inspect `output/plates.csv` after the ten-second preview. Remove `--seconds 10` for a full run. Use new paths for the second run.
-
-[Docker guide · GPU checks, mounts, image builds and troubleshooting →](docs/docker/README.md)
-
-## API
-
-Run from a checkout with the dependencies and seven assets installed, or [use Python inside the image](docs/api/README.md#run-python-inside-the-image). Each call starts a separate worker.
-
-```python
-from trafficvision.api import annotate_video
-
-video = annotate_video("traffic.mp4", "out/demo.mp4", device="cuda:0",
-                       log_csv="out/plates.csv")
-```
-
-The call returns the absolute output path and refuses to overwrite an existing destination. Omit `log_csv` to produce video only.
-
-[API guide · parameters, CSV schema, errors and batch jobs →](docs/api/README.md)
-
-## Configuration
-
-These defaults apply to the shipped V5 command. Each confidence score belongs to a different stage.
-
-| Stage | Default | What it controls |
-| --- | --- | --- |
-| Video | Every frame, source dimensions and FPS | No frame skipping. The output is silent H.264. |
-| RF-DETR + ByteTrack | 0.60 new track, 0.30 association floor | Existing IDs can survive a weaker detection. |
-| YOLO26n V4 | 640 px, confidence 0.20 | Propose plates inside each vehicle crop. |
-| Geometry | At least 8 px wide, aspect ratio 1–6 | Keep at most one valid candidate per vehicle. |
-| MobileNetV3-Small | 96 × 160 RGB, threshold ≈ 0.1380 | Filter plate lookalikes before OCR. |
-| Temporal recovery | 55% history weight, 8-frame lookahead | Recover short gaps from consistent neighbors. |
-| CCT-S and voting | 25 px minimum width, 16-frame batches, 3 reads | Weight character votes by plate width. |
-
-**Which file controls inference?** V5 reads geometry and detection thresholds from [video-demo.json](configs/video-demo.json), its verifier cutoff from [v5-baseline.json](docs/v5-baseline.json) and model paths from the [V5 command](scripts/annotate_traffic_v5.py). The shared JSON lists an earlier detector. V5 loads the V4 weights unless you pass `--plate-model`.
-
-[Configuration guide · every CLI override and a worked example changing the OCR gate →](docs/configuration/README.md)
+| Goal | Sections |
+| --- | --- |
+| Understand the pipeline | [Architecture](#architecture) · [Design decisions](#design-decisions) · [Models](#frozen-models) |
+| Review the evidence | [Training](#training) · [Evaluation](#evaluation) · [Performance](#performance) |
+| Process a video | [Quick start](#quick-start) · [Docker](#docker) · [Python API](#api) · [Configuration](#configuration) · [Troubleshooting](#troubleshooting) |
+| Work with the source | [Repository structure](#repository-structure) · [Develop and reproduce](#develop-and-reproduce) · [Engineering](#engineering) · [CI/CD](#cicd) · [License](#license-and-attribution) |
 
 ## Architecture
 
@@ -95,6 +53,28 @@ These defaults apply to the shipped V5 command. Each confidence score belongs to
 **Detection and tracking.** RF-DETR Medium finds vehicles. ByteTrack gives each one a local ID. YOLO26n searches each vehicle crop, and MobileNetV3-Small scores the proposed plate regions.
 
 **Verification and recognition.** V5 compares proposals on the same track and can look ahead eight frames. CCT-S reads eligible crops at least 25 pixels wide. A box can appear before its text. [Pipeline details](docs/pipeline/README.md)
+
+## Design decisions
+
+| Decision | Benefit | Cost |
+| --- | --- | --- |
+| Detect plates inside vehicle crops | Preserves small details and links boxes to IDs | A missed vehicle can hide its plate |
+| Verify proposals before OCR | Filters distracting vehicle features | The verifier can reject real plates |
+| Recover short gaps from nearby frames | Reduces flicker | Requires buffering and adds delay |
+| Vote within each track | Reduces isolated OCR mistakes | Repeated errors can dominate the vote |
+
+## Frozen models
+
+V5 uses **one plate detector**. YOLO26n V4 proposes boxes, MobileNetV3-Small verifies each selected crop and CCT-S reads the text. The [V5 plate bundle](https://huggingface.co/bola23/trafficvision-plate-v5) contains the same detector and verifier listed below.
+
+| Stage | Source | Status |
+| --- | --- | --- |
+| Vehicle detection | [RF-DETR-M](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium) | Public checkpoint matches the frozen SHA-256 |
+| Plate proposals | [YOLO26n](https://huggingface.co/bola23/yolo26n-plate-detection) | Public export matches all 708 frozen tensors. Its file hash differs because training metadata was removed. |
+| Plate verification | [MobileNetV3-Small](https://huggingface.co/bola23/mobilenetv3-small-plate-verification) | Public checkpoint matches the frozen file. Cutoff 0.13802316784858704 |
+| Recognition | [CCT-S](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s) | Public model.keras matches the frozen blend |
+
+The public image includes seven inference assets. The V4 detector uses the metadata-stripped export with the same 708 tensors as the frozen detector. The original research checkpoint has a different file hash.
 
 ## Training
 
@@ -148,60 +128,78 @@ At its calibrated cutoff the pilot retained five more positive crops than V5. It
 
 A decision flip occurs when the same track changes between keep and reject in adjacent frames with proposals. Fewer flips can make the overlay steadier. A persistent incorrect prediction can also be steady. [Full evaluation tables and definitions](docs/evaluation/README.md)
 
-## Design decisions
-
-| Decision | Benefit | Cost |
-| --- | --- | --- |
-| Detect plates inside vehicle crops | Preserves small details and links boxes to IDs | A missed vehicle can hide its plate |
-| Verify proposals before OCR | Filters distracting vehicle features | The verifier can reject real plates |
-| Recover short gaps from nearby frames | Reduces flicker | Requires buffering and adds delay |
-| Vote within each track | Reduces isolated OCR mistakes | Repeated errors can dominate the vote |
-
-## Frozen models
-
-V5 uses **one plate detector**. YOLO26n V4 proposes boxes, MobileNetV3-Small verifies each selected crop and CCT-S reads the text. The [V5 plate bundle](https://huggingface.co/bola23/trafficvision-plate-v5) contains the same detector and verifier listed below.
-
-| Stage | Source | Status |
-| --- | --- | --- |
-| Vehicle detection | [RF-DETR-M](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium) | Public checkpoint matches the frozen SHA-256 |
-| Plate proposals | [YOLO26n](https://huggingface.co/bola23/yolo26n-plate-detection) | Public export matches all 708 frozen tensors. Its file hash differs because training metadata was removed. |
-| Plate verification | [MobileNetV3-Small](https://huggingface.co/bola23/mobilenetv3-small-plate-verification) | Public checkpoint matches the frozen file. Cutoff 0.13802316784858704 |
-| Recognition | [CCT-S](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s) | Public model.keras matches the frozen blend |
-
-The public image includes seven inference assets. The V4 detector uses the metadata-stripped export with the same 708 tensors as the frozen detector. The original research checkpoint has a different file hash.
-
 ## Performance
 
 <p align="center"><img src="docs/assets/performance.svg" width="100%" alt="35,964 frames in 1 hour 45 minutes 16 seconds with two Tesla T4 workers, including rendering."></p>
 
 The 4K benchmark processed ten one-minute segments in parallel across two T4s. The video plays at normal speed, while processing ran at about 5.7 fps combined. The Kaggle renderer used NVENC. The packaged CLI processes one input per invocation with libx264. Its timing and overlays can differ.
 
-## CI/CD
+## Quick start
 
-<p align="center"><img src="docs/assets/cicd.svg" width="100%" alt="GitHub Actions verifies the image, tests and CLI. Version tags publish a versioned Docker image."></p>
+**Run a ten-second preview.** The public image includes the models and dependencies. You can run it without cloning the repository or downloading weights separately.
 
-The [workflow](.github/workflows/trafficvision.yml) verifies model hashes, runs the test suite and documentation checks offline, then exercises the packaged command. A successful version tag such as `v5.0.2` publishes that specific tag. A branch push leaves Docker tags unchanged.
+Use Bash on Linux x86-64 or WSL 2 with Docker and an NVIDIA GPU accessible to containers. Open a fresh directory, place an even-sized, constant-frame-rate video there as `clip.mp4` and run the following commands. Use a fresh output directory for each run because the CLI can overwrite files.
 
-## Develop and reproduce
+```bash
+docker pull bmaged23/trafficvision:v5
+mkdir -p input output
+cp ./clip.mp4 input/clip.mp4
+docker run --rm --gpus all --network none \
+  --user "$(id -u):$(id -g)" \
+  -v "$PWD/input:/input:ro" -v "$PWD/output:/output" \
+  bmaged23/trafficvision:v5 /input/clip.mp4 /output/annotated.mp4 --seconds 10 --log-csv /output/plates.csv
+```
 
-1. Start with the [Docker runtime](docs/docker/README.md) for inference or prepare the Python environment described there.
-2. Run `python -m unittest discover -s tests` and `python scripts/release/check_docs.py` from the repository root.
-3. Follow the [fine-tuning guide](docs/fine-tuning/README.md) to prepare crops, train a verifier and calibrate on development identities.
-4. Compare candidates on fixed proposals and labeled vehicles. Regenerate the charts with `python scripts/release/figures.py`.
+The output MP4 preserves the source frame rate and contains no audio. The CSV records plate boxes, scores, text and the current vote for each accepted observation.
 
-## Repository structure
+Open `output/annotated.mp4` and inspect `output/plates.csv` after the ten-second preview. Remove `--seconds 10` for a full run. Use new paths for the second run.
 
-| Path | Purpose |
-| --- | --- |
-| [trafficvision/](trafficvision/) | Python API, plate selection, temporal recovery, OCR and overlays |
-| [scripts/](scripts/README.md) | Video commands, data preparation, training and evaluation |
-| [configs/](configs/) · [data/manifests/](data/manifests/) | Video settings and validation lists |
-| [docker/](docker/README.md) · [release/](release/README.md) | Image build, model cards and checksums |
-| [tests/](tests/) · [docs/](docs/README.md) | Regression tests and engineering guides |
+## Docker
 
-## Engineering
+**[Open the public Docker image](https://hub.docker.com/r/bmaged23/trafficvision)** · [View tags](https://hub.docker.com/r/bmaged23/trafficvision/tags) · [Build guide](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/docker/README.md)
 
-The [public manifest](release/v5-public.json) records the packaged checkpoints. The [research manifest](release/v5-manifest.json) preserves the original detector hash for reproducibility. Use the manifest that corresponds to your artifacts.
+The `v5` tag selects the packaged release. After the pull, inference runs offline with `--network none`. The input directory is mounted read-only and the output files belong to your current user. For repeatable deployments, record the image digest and check GPU access before processing a long video.
+
+```bash
+docker image inspect bmaged23/trafficvision:v5 --format '{{index .RepoDigests 0}}'
+docker run --rm --gpus all --network none --entrypoint python \
+  bmaged23/trafficvision:v5 -c 'import torch; print(torch.cuda.get_device_name(0))'
+```
+
+[Docker guide · GPU checks, mounts, image builds and troubleshooting →](docs/docker/README.md)
+
+## API
+
+Run from a checkout with the dependencies and seven assets installed, or [use Python inside the image](docs/api/README.md#run-python-inside-the-image). Each call starts a separate worker.
+
+```python
+from trafficvision.api import annotate_video
+
+video = annotate_video("traffic.mp4", "out/demo.mp4", device="cuda:0",
+                       log_csv="out/plates.csv")
+```
+
+The call returns the absolute output path and refuses to overwrite an existing destination. Omit `log_csv` to produce video only.
+
+[API guide · parameters, CSV schema, errors and batch jobs →](docs/api/README.md)
+
+## Configuration
+
+These defaults apply to the shipped V5 command. Each confidence score belongs to a different stage.
+
+| Stage | Default | What it controls |
+| --- | --- | --- |
+| Video | Every frame, source dimensions and FPS | No frame skipping. The output is silent H.264. |
+| RF-DETR + ByteTrack | 0.60 new track, 0.30 association floor | Existing IDs can survive a weaker detection. |
+| YOLO26n V4 | 640 px, confidence 0.20 | Propose plates inside each vehicle crop. |
+| Geometry | At least 8 px wide, aspect ratio 1–6 | Keep at most one valid candidate per vehicle. |
+| MobileNetV3-Small | 96 × 160 RGB, threshold ≈ 0.1380 | Filter plate lookalikes before OCR. |
+| Temporal recovery | 55% history weight, 8-frame lookahead | Recover short gaps from consistent neighbors. |
+| CCT-S and voting | 25 px minimum width, 16-frame batches, 3 reads | Weight character votes by plate width. |
+
+**Which file controls inference?** V5 reads geometry and detection thresholds from [video-demo.json](configs/video-demo.json), its verifier cutoff from [v5-baseline.json](docs/v5-baseline.json) and model paths from the [V5 command](scripts/annotate_traffic_v5.py). The shared JSON lists an earlier detector. V5 loads the V4 weights unless you pass `--plate-model`.
+
+[Configuration guide · every CLI override and a worked example changing the OCR gate →](docs/configuration/README.md)
 
 ## Troubleshooting
 
@@ -213,6 +211,34 @@ The [public manifest](release/v5-public.json) records the packaged checkpoints. 
 | Python refuses an output | Supply fresh paths for both the video and CSV. |
 
 [Browse all documentation →](docs/README.md)
+
+## Repository structure
+
+| Path | Purpose |
+| --- | --- |
+| [trafficvision/](trafficvision/) | Python API, plate selection, temporal recovery, OCR and overlays |
+| [training/](training/README.md) | Training entry points, synthetic data generation and model comparisons |
+| [scripts/](scripts/README.md) | Video commands, data preparation, training and evaluation |
+| [configs/](configs/) · [data/manifests/](data/manifests/) | Video settings and validation lists |
+| [docker/](docker/README.md) · [release/](release/README.md) | Image build, model cards and checksums |
+| [tests/](tests/) · [docs/](docs/README.md) | Regression tests and engineering guides |
+
+## Develop and reproduce
+
+1. Start with the [Docker runtime](docs/docker/README.md) for inference or prepare the Python environment described there.
+2. Run `python -m unittest discover -s tests` and `python scripts/release/check_docs.py` from the repository root.
+3. Follow the [fine-tuning guide](docs/fine-tuning/README.md) to prepare crops, train a verifier and calibrate on development identities.
+4. Compare candidates on fixed proposals and labeled vehicles. Regenerate the charts with `python scripts/release/figures.py`.
+
+## Engineering
+
+The [public manifest](release/v5-public.json) records the packaged checkpoints. The [research manifest](release/v5-manifest.json) preserves the original detector hash for reproducibility. Use the manifest that corresponds to your artifacts.
+
+## CI/CD
+
+<p align="center"><img src="docs/assets/cicd.svg" width="100%" alt="GitHub Actions verifies the image, tests and CLI. Version tags publish a versioned Docker image."></p>
+
+The [workflow](.github/workflows/trafficvision.yml) verifies model hashes, runs the test suite and documentation checks offline, then exercises the packaged command. A successful version tag such as `v5.0.2` publishes that specific tag. A branch push leaves Docker tags unchanged.
 
 ## License and attribution
 
