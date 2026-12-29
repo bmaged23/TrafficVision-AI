@@ -58,6 +58,20 @@ V5 reads every frame. ByteTrack starts tracks at 0.60, YOLO26n proposes plates a
 
 ## Evaluation
 
+### Baseline and adapted models
+
+| Model and metric | Baseline | Adapted | Change | Test set |
+| --- | --- | ---: | ---: | --- |
+| RF-DETR Medium · five-class mAP50–95 | COCO pretrained 55.3% | **62.7%** | +7.4 pp | 7,114 images |
+| YOLO26n · plate mAP50–95 | Round 1 crop detector 74.26% | **76.81%** V4 | +2.55 pp | 3,573 images |
+| MobileNetV3-Small · positives kept at 0.50 | Pilot head 96/152 | **125/152** V5 | +29 crops | 152 positive crops |
+| CCT-S · exact match | Original v2 76.1% | **80.1%** blended | +4.0 pp | 841 crops from 270 plates |
+
+**How to read the table.** Changes in percentage points (pp) compare scores within a row. RF-DETR and CCT-S have direct pretrained baselines. Stock COCO YOLO has no plate class, and ImageNet MobileNet has no binary plate head. Their baselines are earlier task-specific checkpoints. CCT-S uses a blend of 70% fine-tuned and 30% original weights.
+
+**Calibration is a separate comparison.** Lowering the same V5 verifier’s cutoff from 0.50 to 0.1380 kept 142 instead of 125 positives. These counts do not measure false positives or end-to-end accuracy.
+
+
 ![Separate protocols for grouped plate crops, fixed proposal replays and visual inspection.](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/protocol.svg)
 
 ### Verifier selection

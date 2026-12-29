@@ -15,7 +15,7 @@ tags:
 
 **Find plate candidates with YOLO26n and score each crop with MobileNetV3-Small.**
 
-[![bola23/trafficvision-plate-v5](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Ftrafficvision--plate--v5-FFD21E)](https://huggingface.co/bola23/trafficvision-plate-v5)
+![PyTorch](https://img.shields.io/badge/PyTorch-334155) ![YOLO26n + MobileNetV3](https://img.shields.io/badge/YOLO26n%20%2B%20MobileNetV3-2563eb) ![Detection + verification](https://img.shields.io/badge/Detection%20%2B%20verification-0f766e) ![2 checkpoints](https://img.shields.io/badge/2%20checkpoints-6554b6) [![Mixed licenses](https://img.shields.io/badge/Mixed%20licenses-23733c)](https://huggingface.co/bola23/trafficvision-plate-v5/blob/main/LICENSE.md)
 
 [Files and versions](https://huggingface.co/bola23/trafficvision-plate-v5/tree/main) · [Inference](#usage) · [Results](#results) · [License](https://huggingface.co/bola23/trafficvision-plate-v5/blob/main/LICENSE.md)
 
@@ -40,6 +40,23 @@ The detector proposes plate boxes inside tracked vehicles. The verifier scores e
 [Detector weights](https://huggingface.co/bola23/yolo26n-plate-detection) · [Verifier weights](https://huggingface.co/bola23/mobilenetv3-small-plate-verification)
 
 ## Results
+
+### Baseline and adapted models
+
+| Model and metric | Baseline | Adapted | Change | Test set |
+| --- | --- | ---: | ---: | --- |
+| RF-DETR Medium · five-class mAP50–95 | COCO pretrained 55.3% | **62.7%** | +7.4 pp | 7,114 images |
+| YOLO26n · plate mAP50–95 | Round 1 crop detector 74.26% | **76.81%** V4 | +2.55 pp | 3,573 images |
+| MobileNetV3-Small · positives kept at 0.50 | Pilot head 96/152 | **125/152** V5 | +29 crops | 152 positive crops |
+| CCT-S · exact match | Original v2 76.1% | **80.1%** blended | +4.0 pp | 841 crops from 270 plates |
+
+**How to read the table.** Changes in percentage points (pp) compare scores within a row. RF-DETR and CCT-S have direct pretrained baselines. Stock COCO YOLO has no plate class, and ImageNet MobileNet has no binary plate head. Their baselines are earlier task-specific checkpoints. CCT-S uses a blend of 70% fine-tuned and 30% original weights.
+
+**Calibration is a separate comparison.** Lowering the same V5 verifier’s cutoff from 0.50 to 0.1380 kept 142 instead of 125 positives. These counts do not measure false positives or end-to-end accuracy.
+
+The bundle includes YOLO26n and MobileNetV3-Small. The vehicle detector and OCR reader are separate downloads used by the full application.
+
+### Temporal replay
 
 ![Adjacent keep / reject changes by track · fewer changes indicate a steadier overlay](https://huggingface.co/bola23/trafficvision-plate-v5/resolve/main/assets/results.svg)
 

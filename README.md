@@ -113,14 +113,18 @@ Keep related images and plate identities in the same split. Select settings on d
 
 ## Evaluation
 
-| Task | Comparison | Result | Evaluation unit |
-| --- | --- | --- | --- |
-| Vehicle detection | Pretrained RF-DETR → fine-tuned | 55.3% → **62.7%** five-class mAP50–95 | 7,114 images |
-| Plate detection | Earlier crop detector → V4 | 74.26% → **76.81%** mAP50–95 | 3,573 images |
-| Verification | Same V5 head, 0.50 → calibrated | 125 → **142** retained | 152 positive crops |
-| Recognition | Original CCT-S → blended | 76.1% → **80.1%** exact match | 841 crops from 270 plates |
+### Baseline and adapted models
 
-These measurements use separate test sets. They cannot be combined into a single end-to-end accuracy score.
+| Model and metric | Baseline | Adapted | Change | Test set |
+| --- | --- | ---: | ---: | --- |
+| RF-DETR Medium · five-class mAP50–95 | COCO pretrained 55.3% | **62.7%** | +7.4 pp | 7,114 images |
+| YOLO26n · plate mAP50–95 | Round 1 crop detector 74.26% | **76.81%** V4 | +2.55 pp | 3,573 images |
+| MobileNetV3-Small · positives kept at 0.50 | Pilot head 96/152 | **125/152** V5 | +29 crops | 152 positive crops |
+| CCT-S · exact match | Original v2 76.1% | **80.1%** blended | +4.0 pp | 841 crops from 270 plates |
+
+**How to read the table.** Changes in percentage points (pp) compare scores within a row. RF-DETR and CCT-S have direct pretrained baselines. Stock COCO YOLO has no plate class, and ImageNet MobileNet has no binary plate head. Their baselines are earlier task-specific checkpoints. CCT-S uses a blend of 70% fine-tuned and 30% original weights.
+
+**Calibration is a separate comparison.** Lowering the same V5 verifier’s cutoff from 0.50 to 0.1380 kept 142 instead of 125 positives. These counts do not measure false positives or end-to-end accuracy.
 
 [Evaluation guide · test protocols, calibration tables and a runnable scoring example →](docs/evaluation/README.md)
 

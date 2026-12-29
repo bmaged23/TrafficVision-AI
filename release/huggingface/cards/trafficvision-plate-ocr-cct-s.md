@@ -15,7 +15,7 @@ tags:
 
 **Read up to ten Latin letters and digits from a cropped plate.**
 
-[![bola23/trafficvision-plate-ocr-cct-s](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Ftrafficvision--plate--ocr--cct--s-FFD21E)](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s)
+![Keras + ONNX](https://img.shields.io/badge/Keras%20%2B%20ONNX-334155) ![CCT-S](https://img.shields.io/badge/CCT--S-2563eb) ![Plate OCR](https://img.shields.io/badge/Plate%20OCR-0f766e) ![64×128 RGB](https://img.shields.io/badge/64%C3%97128%20RGB-6554b6) [![CC BY · contributions](https://img.shields.io/badge/CC%20BY%20%C2%B7%20contributions-23733c)](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s/blob/main/LICENSE.md)
 
 [Files and versions](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s/tree/main) · [Inference](#usage) · [Results](#results) · [License](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s/blob/main/LICENSE.md)
 

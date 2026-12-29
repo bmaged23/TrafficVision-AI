@@ -15,7 +15,7 @@ tags:
 
 **Score a candidate crop as a plate or a lookalike such as a grille or empty mount.**
 
-[![bola23/mobilenetv3-small-plate-verification](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Fmobilenetv3--small--plate--verification-FFD21E)](https://huggingface.co/bola23/mobilenetv3-small-plate-verification)
+![PyTorch](https://img.shields.io/badge/PyTorch-334155) ![MobileNetV3-Small](https://img.shields.io/badge/MobileNetV3--Small-2563eb) ![Binary classification](https://img.shields.io/badge/Binary%20classification-0f766e) ![96×160 RGB](https://img.shields.io/badge/96%C3%97160%20RGB-6554b6) [![CC BY · contributions](https://img.shields.io/badge/CC%20BY%20%C2%B7%20contributions-23733c)](https://huggingface.co/bola23/mobilenetv3-small-plate-verification/blob/main/LICENSE.md)
 
 [Files and versions](https://huggingface.co/bola23/mobilenetv3-small-plate-verification/tree/main) · [Inference](#usage) · [Results](#results) · [License](https://huggingface.co/bola23/mobilenetv3-small-plate-verification/blob/main/LICENSE.md)
 

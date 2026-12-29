@@ -14,7 +14,7 @@ library_name: ultralytics
 
 **Locate license plates inside a vehicle image and return their pixel coordinates.**
 
-[![bola23/yolo26n-plate-detection](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Fyolo26n--plate--detection-FFD21E)](https://huggingface.co/bola23/yolo26n-plate-detection)
+![Ultralytics](https://img.shields.io/badge/Ultralytics-334155) ![YOLO26n](https://img.shields.io/badge/YOLO26n-2563eb) ![Object detection](https://img.shields.io/badge/Object%20detection-0f766e) ![640 px · 1 class](https://img.shields.io/badge/640%20px%20%C2%B7%201%20class-6554b6) [![AGPL-3.0](https://img.shields.io/badge/AGPL--3.0-23733c)](https://huggingface.co/bola23/yolo26n-plate-detection/blob/main/LICENSE.md)
 
 [Files and versions](https://huggingface.co/bola23/yolo26n-plate-detection/tree/main) · [Inference](#usage) · [Results](#results) · [License](https://huggingface.co/bola23/yolo26n-plate-detection/blob/main/LICENSE.md)
 

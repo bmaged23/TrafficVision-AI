@@ -16,7 +16,7 @@ base_model: Roboflow/rf-detr-medium
 
 **Detect bicycles, cars, motorcycles, buses and trucks in a road image.**
 
-[![bola23/trafficvision-vehicle-rfdetr-medium](https://img.shields.io/badge/%F0%9F%A4%97%20model-bola23%2Ftrafficvision--vehicle--rfdetr--medium-FFD21E)](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium)
+![PyTorch](https://img.shields.io/badge/PyTorch-334155) ![RF-DETR Medium](https://img.shields.io/badge/RF--DETR%20Medium-2563eb) ![Object detection](https://img.shields.io/badge/Object%20detection-0f766e) ![960 px · 5 classes](https://img.shields.io/badge/960%20px%20%C2%B7%205%20classes-6554b6) [![CC BY · contributions](https://img.shields.io/badge/CC%20BY%20%C2%B7%20contributions-23733c)](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium/blob/main/LICENSE.md)
 
 [Files and versions](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium/tree/main) · [Inference](#usage) · [Results](#results) · [License](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium/blob/main/LICENSE.md)
 
