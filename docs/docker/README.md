@@ -5,6 +5,55 @@ Build from the active TrafficVision checkout in WSL or on a Linux x86-64 Docker 
 
 ![Image release checks](../assets/cicd.svg)
 
+## Run the published image
+
+The [public image and tags](https://hub.docker.com/r/bmaged23/trafficvision/tags) include all seven runtime assets. Use `v5` for the frozen demo environment. For a reproducible installation, record the digest returned by Docker.
+
+```bash
+docker pull bmaged23/trafficvision:v5
+docker image inspect bmaged23/trafficvision:v5 --format '{{index .RepoDigests 0}}'
+docker run --rm bmaged23/trafficvision:v5 --help
+```
+
+### GPU and output checks
+
+This probe uses the same image and skips model initialization.
+
+```bash
+docker run --rm --gpus all --network none --entrypoint python \
+  bmaged23/trafficvision:v5 -c 'import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0))'
+```
+
+If the probe fails, check `nvidia-smi` on the host and Docker GPU integration. To select the second physical GPU, replace `--gpus all` with `--gpus device=1`. Inside the container that single visible GPU is `cuda:0`. Exposing two GPUs does not split a video automatically.
+
+Place a clip at `input/clip.mp4` and run a preview from Linux or WSL.
+
+```bash
+mkdir -p input output
+docker run --rm --gpus all --network none \
+  --user "$(id -u):$(id -g)" \
+  -v "$PWD/input:/input:ro" -v "$PWD/output:/output" \
+  bmaged23/trafficvision:v5 /input/clip.mp4 /output/preview.mp4 \
+  --seconds 10 --log-csv /output/preview.csv
+head -n 3 output/preview.csv
+ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,avg_frame_rate,nb_frames output/preview.mp4
+```
+
+The final command uses FFprobe on the host. Compare dimensions and FPS with the input. A header-only CSV after a successful run means there were no accepted boxes. For permission errors, check that the host user can write to `output`. If encoding fails, inspect free space and input dimensions. Use even dimensions for yuv420p.
+
+### Try a different detector
+
+Mount a trusted weights directory with `-v "$PWD/weights:/weights:ro"` before the image name. Append `--plate-model /weights/candidate.pt` after the video paths. Use distinct outputs and evaluate the same source intervals. [Configuration precedence](../configuration/README.md) covers every model override.
+
+### Build from a public checkout
+
+Use the CI Dockerfile to reuse the verified public base and update inference code. The default Dockerfile below requires original research checkpoints which are not part of a fresh clone.
+
+```bash
+docker build -f docker/Dockerfile.ci -t trafficvision-v5 .
+docker run --rm --network none trafficvision-v5 --help
+```
+
 ## Build
 
 Run from the repository root with these local assets in place. The build context includes the model files so the image can process videos offline.

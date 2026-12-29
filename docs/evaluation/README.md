@@ -58,3 +58,59 @@ The visual review sampled 600 thumbnails at one-second intervals and inspected 1
 - The 4K run was offline. The measured throughput falls below the 59.94 fps source rate.
 
 Use footage you have permission to process. Keep raw plate logs private and verify readings before using them to make decisions.
+
+## Reproduce the scoring logic
+
+Each comparison below changes one stage at a time. The small example exercises the scorer with invented coordinates. Real evaluation requires independently reviewed frames, including empty scenes.
+
+### Run a two-frame example
+
+From the repository root, create a temporary directory. The audit format uses source-frame pixel coordinates. The vehicle rectangle belongs to the tracked vehicle. The plate rectangle and score belong to a candidate inside that vehicle.
+
+```bash
+work=$(mktemp -d)
+cat > "$work/audit.jsonl" <<'JSON'
+{"frame":0,"track":7,"vehicle":[0,0,200,120],"candidates":[{"box":[60,70,120,90],"score":0.86,"reason":"ocr_eligible"}]}
+{"frame":1,"track":8,"vehicle":[0,0,200,120],"candidates":[{"box":[60,70,120,90],"score":0.65,"reason":"ocr_eligible"}]}
+JSON
+cat > "$work/labels.jsonl" <<'JSON'
+{"frame":0,"plates":[{"id":"a","box":[60,70,120,90]}]}
+{"frame":1,"plates":[]}
+JSON
+python3 scripts/plate_video_benchmark.py "$work/audit.jsonl" --labels "$work/labels.jsonl" --min-width 8
+```
+
+Expected result: one true positive, one false positive, zero misses, 50% precision, 100% box recall and 100% visible-track recall. The second frame is essential. Leaving empty frames out of the labels hides false positives.
+
+The [scorer](../../scripts/plate_video_benchmark.py) accepts candidates marked `ocr_eligible` or `detection_only`. It filters by width, processes predictions in descending score order and assigns each to the remaining ground-truth plate with greatest IoU when IoU ≥ 0.50. A second detection of a matched plate counts as a false positive unless it matches another reference. The scorer expects candidate JSONL. The packaged V5 CSV is an observation log and does not contain rejected proposals or every vehicle box.
+
+### Design a held-out comparison
+
+1. **Freeze the sample.** Identify clips by camera and time interval, record frame rate and choose a size policy before looking at predictions. Keep related sequences together. Include glare, occlusion, empty mounts and traffic without visible plates.
+2. **Label independently.** Use one reference record per reviewed frame. Preserve the same anonymous ID for a vehicle within the clip. Review empty frames explicitly. The scorer rejects duplicate reference frames. Score each clip separately to avoid ID collisions.
+3. **Fix the runtime.** Record the model hashes, thresholds, input dimensions, device, model initialization time and encoder. For detector changes keep the vehicle tracks fixed. For verifier changes reuse detector proposals. For temporal changes reuse both proposals and scores.
+4. **Report denominators.** Publish raw TP, FP and FN counts. Count a reference track as found if any of its visible plates matches. Break errors down by source width, for example below 8 px, 8–24 px and at least 25 px. Keep reference eligibility consistent across runs.
+5. **Score text separately.** Define the allowed normalization before comparison. Report strict full-string matches on readable reference crops, then on matched detections. Include missed detections as failures when measuring end-to-end reading.
+6. **Compare resource use.** Time equivalent jobs from startup through encoding. Report processed frames divided by elapsed seconds and isolate warm-model latency if measured. Keep the 30 fps README playback rate separate from inference throughput.
+
+| Measurement | Definition | What can go wrong |
+| --- | --- | --- |
+| Precision | TP / (TP + FP) | A high value can coexist with many missed plates. |
+| Box recall | TP / (TP + FN) | One long track contributes many boxes. |
+| Visible-track recall | Distinct matched reference IDs / visible reference IDs | A single lucky match can count a whole track. |
+| Positive retention | Accepted supplied positives / all supplied positives | No negative examples means no false-positive estimate. |
+| Exact OCR match | Correct full strings / eligible references | Removing detector misses changes the denominator. |
+| Decision flips | Keep/reject changes on adjacent proposal-bearing frames | A stable error also has few flips. |
+
+Zero denominators are undefined. Aggregate counts before computing overall precision and recall. Retain per-camera results so busy clips cannot hide a failure on one camera.
+
+## Component evidence
+
+| Component | Fixed comparison | Evidence |
+| --- | --- | --- |
+| Vehicle detection | Same scorer on 7,114 images. Recall at confidence 0.25, IoU 0.50 rose from 72% to 85%. False alarms increased from 15,552 to 18,197. | [RF-DETR test and threshold tables](../model-cards/vehicle-rfdetr-medium.md) |
+| Crop detector | Round-one checkpoint versus V4 on 3,573 images with 3,243 plates. The validation summary is separate from the 0.20 production proposal floor. | [YOLO26n V4 test table](../../release/huggingface/cards/yolo26n-plate-detection.md) |
+| Verification | Calibration uses 70 development crops grouped by plate identity and testing uses 152 positive crops. | [Verifier operating points](../../release/huggingface/cards/mobilenetv3-small-plate-verification.md) |
+| OCR | 841 crops from 270 distinct plates. Strict per-crop accuracy improved on this set and fell on several external collections. | [CCT-S test and external-set results](../model-cards/plate-ocr-cct-s.md) |
+
+[Training recipes](../fine-tuning/README.md) · [Runtime defaults](../configuration/README.md) · [Return to project](../../README.md)

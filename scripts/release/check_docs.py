@@ -58,8 +58,8 @@ print(f"Verified {len(cards)} model cards, licenses and diagrams")
 
 docker_page = (root / "docker/README.md").read_text()
 badges = sorted((root / "docker/badges").glob("*.svg"))
-if len(badges) != 8:
-    raise SystemExit("Expected eight Docker Hub badge links")
+if len(badges) != 6:
+    raise SystemExit("Expected six Docker Hub badge links")
 for badge in badges:
     ET.parse(badge)
     if f"/docker/badges/{badge.name})](https://" not in docker_page:

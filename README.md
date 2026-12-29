@@ -35,7 +35,62 @@ A grille can look like a plate in a single frame. TrafficVision checks each prop
 
 ## Contents
 
-[Architecture](#architecture) · [Evaluation](#evaluation) · [Design decisions](#design-decisions) · [Models](#frozen-models) · [Docker](#docker) · [API](#api) · [Performance](#performance) · [CI/CD](#cicd) · [Reproduce](#develop-and-reproduce) · [Repository](#repository-structure) · [License](#license-and-attribution)
+[Docker](#docker) · [API](#api) · [Configuration](#configuration) · [Architecture](#architecture) · [Training](#training) · [Evaluation](#evaluation) · [Design decisions](#design-decisions) · [Models](#frozen-models) · [Performance](#performance) · [CI/CD](#cicd) · [Reproduce](#develop-and-reproduce) · [Repository](#repository-structure) · [License](#license-and-attribution)
+
+## Docker
+
+**[Open the public Docker image](https://hub.docker.com/r/bmaged23/trafficvision)** · [View tags](https://hub.docker.com/r/bmaged23/trafficvision/tags) · [Build guide](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/docker/README.md)
+
+Use Docker on Linux x86-64 with an NVIDIA GPU and a compatible driver. Choose an even-sized, constant-frame-rate video. Use fresh output names because the CLI can overwrite files. The image includes the models and can process video offline after the initial pull.
+
+```bash
+docker pull bmaged23/trafficvision:v5
+mkdir -p input output
+# Place clip.mp4 in input before running.
+docker run --rm --gpus all --network none \
+  --user "$(id -u):$(id -g)" \
+  -v "$PWD/input:/input:ro" -v "$PWD/output:/output" \
+  bmaged23/trafficvision:v5 /input/clip.mp4 /output/annotated.mp4 --seconds 10 --log-csv /output/plates.csv
+```
+
+The output MP4 preserves the source frame rate and contains no audio. The CSV records plate boxes, scores, text and the current vote for each accepted observation.
+
+Open `output/annotated.mp4` and inspect `output/plates.csv` after the ten-second preview. Remove `--seconds 10` for a full run. Use new paths for the second run.
+
+[Docker guide · GPU checks, mounts, image builds and troubleshooting →](docs/docker/README.md)
+
+## API
+
+Run from a checkout with the dependencies and seven assets installed, or [use Python inside the image](docs/api/README.md#run-python-inside-the-image). Each call starts a separate worker.
+
+```python
+from trafficvision.api import annotate_video
+
+video = annotate_video("traffic.mp4", "out/demo.mp4", device="cuda:0",
+                       log_csv="out/plates.csv")
+```
+
+The call returns the absolute output path and refuses to overwrite an existing destination. Omit `log_csv` to produce video only.
+
+[API guide · parameters, CSV schema, errors and batch jobs →](docs/api/README.md)
+
+## Configuration
+
+These defaults apply to the shipped V5 command. Each confidence score belongs to a different stage.
+
+| Stage | Default | What it controls |
+| --- | --- | --- |
+| Video | Every frame, source dimensions and FPS | No frame skipping. The output is silent H.264. |
+| RF-DETR + ByteTrack | 0.60 new track, 0.30 association floor | Existing IDs can survive a weaker detection. |
+| YOLO26n V4 | 640 px, confidence 0.20 | Propose plates inside each vehicle crop. |
+| Geometry | At least 8 px wide, aspect ratio 1–6 | Keep at most one valid candidate per vehicle. |
+| MobileNetV3-Small | 96 × 160 RGB, threshold ≈ 0.1380 | Filter plate lookalikes before OCR. |
+| Temporal recovery | 55% history weight, 8-frame lookahead | Recover short gaps from consistent neighbors. |
+| CCT-S and voting | 25 px minimum width, 16-frame batches, 3 reads | Weight character votes by plate width. |
+
+**Which file controls inference?** V5 reads geometry and detection thresholds from [video-demo.json](configs/video-demo.json), its verifier cutoff from [v5-baseline.json](docs/v5-baseline.json) and model paths from the [V5 command](scripts/annotate_traffic_v5.py). The shared JSON lists an earlier detector. V5 loads the V4 weights unless you pass `--plate-model`.
+
+[Configuration guide · every CLI override and a worked example changing the OCR gate →](docs/configuration/README.md)
 
 ## Architecture
 
@@ -45,7 +100,33 @@ A grille can look like a plate in a single frame. TrafficVision checks each prop
 
 **Verification and recognition.** V5 compares proposals on the same track and can look ahead eight frames. CCT-S reads eligible crops at least 25 pixels wide. A box can appear before its text. [Pipeline details](docs/pipeline/README.md)
 
+## Training
+
+The four components were trained separately. The plate detector learns **where** to look. The verifier learns **which crops** resemble a real plate, including difficult negatives such as empty mounts and vertical grilles.
+
+| Component | Training input | Key settings |
+| --- | --- | --- |
+| RF-DETR Medium | Five road-user classes, 74,480 training images per epoch | 960 px, 4 epochs, two T4s, best validation EMA checkpoint |
+| YOLO26n V4 | 32,070 training images, 3,338 validation images | 640 px, AdamW, initial LR 0.0003, batch 32, up to 12 epochs |
+| MobileNetV3-Small | Reviewed plate and nonplate crops plus weighted auxiliary examples | Frozen ImageNet features, binary head, AdamW, LR 0.01, 50 updates |
+| CCT-S | Real and synthetic plate crops | 3 epochs, LR 0.0001, 70% adapted weights blended with 30% original |
+
+Keep related images and plate identities in the same split. Select settings on development data and reserve independent labels for final comparisons. The repository includes training tools and model cards. The original private datasets are separate.
+
+[Training guide · data layout, crop generation, training commands and calibration →](docs/fine-tuning/README.md)
+
 ## Evaluation
+
+| Task | Comparison | Result | Evaluation unit |
+| --- | --- | --- | --- |
+| Vehicle detection | Pretrained RF-DETR → fine-tuned | 55.3% → **62.7%** five-class mAP50–95 | 7,114 images |
+| Plate detection | Earlier crop detector → V4 | 74.26% → **76.81%** mAP50–95 | 3,573 images |
+| Verification | Same V5 head, 0.50 → calibrated | 125 → **142** retained | 152 positive crops |
+| Recognition | Original CCT-S → blended | 76.1% → **80.1%** exact match | 841 crops from 270 plates |
+
+These measurements use separate test sets. They cannot be combined into a single end-to-end accuracy score.
+
+[Evaluation guide · test protocols, calibration tables and a runnable scoring example →](docs/evaluation/README.md)
 
 <p align="center"><img src="docs/assets/protocol.svg" width="100%" alt="Separate protocols for grouped plate crops, fixed proposal replays and visual inspection."></p>
 
@@ -85,37 +166,6 @@ A decision flip occurs when the same track changes between keep and reject in ad
 
 The public image includes seven inference assets. The V4 detector uses the metadata-stripped export with the same 708 tensors as the frozen detector. The original research checkpoint has a different file hash.
 
-## Docker
-
-**[Open the public Docker image](https://hub.docker.com/r/bmaged23/trafficvision)** · [View tags](https://hub.docker.com/r/bmaged23/trafficvision/tags) · [Build guide](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/docker/README.md)
-
-Use Docker on Linux x86-64 with an NVIDIA GPU and a compatible driver. The image includes the models and can process video offline after the initial pull.
-
-```bash
-docker pull bmaged23/trafficvision:v5
-mkdir -p input output
-# Place clip.mp4 in input before running.
-docker run --rm --gpus all --network none \
-  --user "$(id -u):$(id -g)" \
-  -v "$PWD/input:/input:ro" -v "$PWD/output:/output" \
-  bmaged23/trafficvision:v5 /input/clip.mp4 /output/annotated.mp4 --log-csv /output/plates.csv
-```
-
-The output MP4 preserves the source frame rate and contains no audio. The CSV records plate boxes, scores, text and the current vote for each accepted observation. See the [Docker guide](docs/docker/README.md) for the model paths and build instructions.
-
-## API
-
-In the inference environment, run from the project root.
-
-```python
-from trafficvision.api import annotate_video
-
-video = annotate_video("traffic.mp4", "out/demo.mp4", device="cuda:0",
-                       log_csv="out/plates.csv")
-```
-
-[API reference](docs/api/README.md) covers inputs, errors, CSV fields and the command-line equivalent.
-
 ## Performance
 
 <p align="center"><img src="docs/assets/performance.svg" width="100%" alt="35,964 frames in 1 hour 45 minutes 16 seconds with two Tesla T4 workers, including rendering."></p>
@@ -148,6 +198,17 @@ The [workflow](.github/workflows/trafficvision.yml) verifies model hashes, runs 
 ## Engineering
 
 The [public manifest](release/v5-public.json) records the packaged checkpoints. The [research manifest](release/v5-manifest.json) preserves the original detector hash for reproducibility. Use the manifest that corresponds to your artifacts.
+
+## Troubleshooting
+
+| Symptom | First check |
+| --- | --- |
+| No GPU visible | Run the [GPU diagnostic](docs/docker/README.md#gpu-and-output-checks). |
+| Plate box with no text | Check width, nonempty reads and the [vote rules](docs/configuration/README.md#frame-and-crop-decisions). |
+| Missing model file | Use the public image or stage all seven [required files](docs/docker/README.md#build). |
+| Python refuses an output | Supply fresh paths for both the video and CSV. |
+
+[Browse all documentation →](docs/README.md)
 
 ## License and attribution
 

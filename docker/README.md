@@ -2,13 +2,11 @@
 
 **Track vehicles through traffic, find their plates and combine readings across frames.**
 
-| [![GitHub](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/github.svg)](https://github.com/bmaged23/TrafficVision-AI) | [![Docker Hub](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/docker.svg)](https://hub.docker.com/r/bmaged23/trafficvision) |
-| :---: | :---: |
-| [![bola23/trafficvision-vehicle-rfdetr-medium](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/trafficvision-vehicle-rfdetr-medium.svg)](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium) | [![bola23/yolo26n-plate-detection](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/yolo26n-plate-detection.svg)](https://huggingface.co/bola23/yolo26n-plate-detection) |
-| [![bola23/mobilenetv3-small-plate-verification](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/mobilenetv3-small-plate-verification.svg)](https://huggingface.co/bola23/mobilenetv3-small-plate-verification) | [![bola23/trafficvision-plate-ocr-cct-s](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/trafficvision-plate-ocr-cct-s.svg)](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s) |
-| [![bola23/trafficvision-plate-v5](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/trafficvision-plate-v5.svg)](https://huggingface.co/bola23/trafficvision-plate-v5) | [![License](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/license.svg)](https://github.com/bmaged23/TrafficVision-AI/blob/master/LICENSE) |
+| [![GitHub](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/github.svg)](https://github.com/bmaged23/TrafficVision-AI) | [![bola23/trafficvision-vehicle-rfdetr-medium](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/trafficvision-vehicle-rfdetr-medium.svg)](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium) | [![bola23/yolo26n-plate-detection](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/yolo26n-plate-detection.svg)](https://huggingface.co/bola23/yolo26n-plate-detection) |
+| :---: | :---: | :---: |
+| [![Docker Hub](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/docker.svg)](https://hub.docker.com/r/bmaged23/trafficvision) | [![bola23/mobilenetv3-small-plate-verification](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/mobilenetv3-small-plate-verification.svg)](https://huggingface.co/bola23/mobilenetv3-small-plate-verification) | [![bola23/trafficvision-plate-ocr-cct-s](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/trafficvision-plate-ocr-cct-s.svg)](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s) |
 
-[GitHub repository](https://github.com/bmaged23/TrafficVision-AI) · [Docker image](https://hub.docker.com/r/bmaged23/trafficvision) · [Version tags](https://hub.docker.com/r/bmaged23/trafficvision/tags) · [API](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/api/README.md) · [CI checks](https://github.com/bmaged23/TrafficVision-AI/actions)
+[GitHub repository](https://github.com/bmaged23/TrafficVision-AI) · [Docker image](https://hub.docker.com/r/bmaged23/trafficvision) · [Version tags](https://hub.docker.com/r/bmaged23/trafficvision/tags) · [API](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/api/README.md) · [V5 bundle](https://huggingface.co/bola23/trafficvision-plate-v5) · [CI checks](https://github.com/bmaged23/TrafficVision-AI/actions)
 
 [![TrafficVision V5 tracking vehicles and reading plates in Full HD](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/media/trafficvision-v1.avif)](https://github.com/bmaged23/TrafficVision-AI#readme)
 
@@ -43,6 +41,12 @@ docker run --rm --gpus all --network none \
 ```
 
 The output MP4 preserves the source frame rate and contains no audio. The CSV records plate boxes, scores, text and the current vote for each accepted observation. See the [Docker guide](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/docker/README.md) for the model paths and build instructions.
+
+## Default settings
+
+V5 reads every frame. ByteTrack starts tracks at 0.60, YOLO26n proposes plates at 0.20 and the verifier uses a calibrated cutoff of 0.1380. A box can appear at 8 pixels wide. OCR starts at 25 pixels and the overlay waits for three readings. Use `--seconds 10` for a preview.
+
+[Configuration](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/configuration/README.md) · [Docker setup](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/docker/README.md) · [Python API](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/api/README.md) · [Training](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/fine-tuning/README.md) · [Evaluation](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/evaluation/README.md)
 
 ## Architecture
 

@@ -4,6 +4,7 @@
 | --- | --- |
 | Run a local file or integrate Python | [API](api/README.md) |
 | Package the model runtime | [Docker](docker/README.md) |
+| Choose thresholds, model paths and video settings | [Configuration reference](configuration/README.md) |
 | Understand V5 | [Pipeline](pipeline/README.md) |
 | Interpret the results | [Evaluation](evaluation/README.md) |
 | Reproduce training | [Fine-tuning](fine-tuning/README.md) |
