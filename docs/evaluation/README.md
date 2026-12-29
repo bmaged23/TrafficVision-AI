@@ -104,6 +104,23 @@ The [scorer](../../scripts/plate_video_benchmark.py) accepts candidates marked `
 
 Zero denominators are undefined. Aggregate counts before computing overall precision and recall. Retain per-camera results so busy clips cannot hide a failure on one camera.
 
+## Historical detector benchmark
+
+The retired YOLO26n checkpoint was trained on about 20,900 images from LPR, UC3M-LP, UAE, European and Open Images sources. Its still-image test used 2,597 images at 640 px and IoU 0.50. The weights are private.
+
+![Precision and recall at two detector thresholds](historical-thresholds.svg)
+
+| Confidence | Precision | Recall | False plates | Missed |
+|---|---|---|---|---|
+| 0.15 | 87.2% | 95.5% | 466 | 150 |
+| **0.20 (example cutoff)** | 89.1% | 95.0% | 383 | 166 |
+| 0.25 | 90.6% | 94.6% | 325 | 179 |
+| 0.40 | 93.9% | 93.0% | 201 | 232 |
+
+At 640 px, validation mAP50 was 96.1% and mAP50–95 was 72.3%. At 960 px, mAP50–95 fell to 70.2%. Raising confidence from 0.20 to 0.40 removed 182 false detections but missed 66 additional plates.
+
+V5 uses the [V4 vehicle-crop detector](../../release/huggingface/cards/yolo26n-plate-detection.md). It was evaluated on vehicle crops like those used at inference. The historical still-image scores and V4 crop scores come from different test sets, so their difference cannot measure improvement. The matched V4 comparison is below.
+
 ## Component evidence
 
 | Component | Fixed comparison | Evidence |

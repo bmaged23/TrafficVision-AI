@@ -12,7 +12,7 @@ PATTERNS = [
     "README.md", "Makefile", "Dockerfile", ".dockerignore", ".gitignore",
     "pyproject.toml", "uv.lock", "docker/badges/*.svg", "docker/README.md", "docker/requirements-v5.txt",
     "release/README.md", "release/huggingface/README.md", "release/v5-manifest.json",
-    "docs/*.md", "docs/*/README.md", "docs/model-cards/*.md", "docs/assets/*.svg",
+    "docs/*.md", "docs/*/README.md", "docs/model-cards/*.md", "docs/assets/*.svg", "docs/evaluation/historical-thresholds.svg",
     "docs/v5-baseline.json", "configs/video-demo.json", "trafficvision/*.py",
     "scripts/README.md", "scripts/release/*.py", "scripts/annotate_traffic*.py",
     "scripts/v5_*.py", "scripts/plate_video_benchmark.py", "scripts/train_plate_detector.py",

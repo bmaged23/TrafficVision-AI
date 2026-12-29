@@ -40,8 +40,8 @@ print(f"Verified {len(pages)} pages and {len(cards)} SVG figures")
 
 model_root = root / "release/huggingface"
 cards = sorted((model_root / "cards").glob("*.md"))
-if len(cards) != 6:
-    raise SystemExit("Expected six published model cards")
+if len(cards) != 5:
+    raise SystemExit("Expected five published model cards")
 for card in cards:
     body = card.read_text()
     assets = model_root / "assets" / card.stem
