@@ -19,9 +19,9 @@ text{{font-family:{FONT};fill:{INK}}}
 .l{{font-size:13px}} .v{{font-size:12.5px;font-weight:600}} .a{{font-size:11.5px;fill:{INK2}}}
 .grow{{transform-box:fill-box;transform-origin:left center;\
 animation:grow {LOOP}s cubic-bezier(.2,.7,.2,1) infinite both}}
-@keyframes grow{{0%{{transform:scaleX(0)}}14%,100%{{transform:scaleX(1)}}}}
+@keyframes grow{{0%{{transform:scaleX(.08)}}14%,100%{{transform:scaleX(1)}}}}
 .fade{{animation:fade {LOOP}s ease infinite both}}
-@keyframes fade{{0%,12%{{opacity:0}}20%,100%{{opacity:1}}}}
+@keyframes fade{{0%,12%{{opacity:.82}}20%,100%{{opacity:1}}}}
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
 {css}
 </style>

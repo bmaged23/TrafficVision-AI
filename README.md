@@ -17,7 +17,7 @@
 [![CCT-S](https://img.shields.io/badge/Hugging_Face-CCT--S-ffcf54)](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s)
 
 <p align="center">
-  <a href="docs/media/trafficvision-v1.avif"><img src="docs/media/trafficvision-v1.avif" width="800" alt="Three-minute Full HD loop of vehicle IDs, detected plates and OCR readings across nine traffic scenes"></a>
+  <a href="https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/media/trafficvision-v1.avif"><img src="docs/media/trafficvision-v1.avif" width="800" alt="Three-minute Full HD loop of vehicle IDs, detected plates and OCR readings across nine traffic scenes"></a>
   <br><sub><b>Three minutes of V5 in traffic · 1080p · 30 fps · looping</b><br>
   Follow a vehicle ID from its box to the plate reading in the right-hand panel.
   Nine 20-second scenes come from the same ten-minute 4K run.

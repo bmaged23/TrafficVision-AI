@@ -1,5 +1,3 @@
-<div align="center">
-
 # TrafficVision AI
 
 **Track vehicles through traffic, find their plates and combine readings across frames.**
@@ -16,19 +14,15 @@
 [![MobileNetV3-Small](https://img.shields.io/badge/Hugging_Face-MobileNetV3--Small-ffcf54)](https://huggingface.co/bola23/mobilenetv3-small-plate-verification)
 [![CCT-S](https://img.shields.io/badge/Hugging_Face-CCT--S-ffcf54)](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s)
 
-<p align="center">
-  <a href="https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/media/trafficvision-v1.avif"><img src="https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/media/trafficvision-v1.avif" width="800" alt="Three-minute Full HD loop of vehicle IDs, detected plates and OCR readings across nine traffic scenes"></a>
-  <br><sub><b>Three minutes of V5 in traffic · 1080p · 30 fps · looping</b><br>
-  Follow a vehicle ID from its box to the plate reading in the right-hand panel.
-  Nine 20-second scenes come from the same ten-minute 4K run.
-  <a href="https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/demo/README.md">Scene timestamps</a> · <a href="https://www.kaggle.com/code/bolamaged/trafficvision-v5-three-minute-highlights/output?scriptVersionId=389968891">Original 1080p60 video (Kaggle project access)</a></sub>
-</p>
+**[Source on GitHub](https://github.com/bmaged23/TrafficVision-AI)** · [Run the image](#run-the-image) · [API](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/api/README.md) · [Image tags](https://hub.docker.com/r/bmaged23/trafficvision/tags)
 
-</div>
+[![TrafficVision V5 tracking vehicles and reading plates in Full HD](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/media/trafficvision-v1.avif)](https://github.com/bmaged23/TrafficVision-AI#readme)
+
+**Three minutes at 1080p30.** Follow each vehicle ID from the box to the plate reading in the right-hand panel. [Open the demo on GitHub](https://github.com/bmaged23/TrafficVision-AI#readme) · [Scene timestamps](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/demo/README.md)
 
 A grille can look like a plate in a single frame. TrafficVision checks each proposal inside a tracked vehicle, uses nearby frames to recover brief misses and combines OCR readings into one vote per track. It writes an annotated MP4 and, optionally, a CSV of observations.
 
-<p align="center"><img src="https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/at_a_glance.svg" width="100%" alt="V5 retained 142 of 152 positive crops. Two T4s processed 35,964 frames at 5.7 fps."></p>
+![V5 retained 142 of 152 positive crops. Two T4s processed 35,964 frames at 5.7 fps.](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/at_a_glance.svg)
 
 ## Highlights
 
@@ -39,7 +33,6 @@ A grille can look like a plate in a single frame. TrafficVision checks each prop
 
 ## Run the image
 
-[GitHub](https://github.com/bmaged23/TrafficVision-AI) · [API](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/api/README.md) · [Image tags](https://hub.docker.com/r/bmaged23/trafficvision/tags)
 
 Use Docker on Linux x86-64 with an NVIDIA GPU and a compatible driver. The image includes the models and can process video offline after the initial pull.
 
@@ -57,7 +50,7 @@ The output MP4 preserves the source frame rate and contains no audio. The CSV re
 
 ## Architecture
 
-<p align="center"><img src="https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/architecture.svg" width="100%" alt="RF-DETR and ByteTrack locate vehicles. YOLO26n, MobileNetV3 and temporal checks select plates. CCT-S reads and votes."></p>
+![RF-DETR and ByteTrack locate vehicles. YOLO26n, MobileNetV3 and temporal checks select plates. CCT-S reads and votes.](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/architecture.svg)
 
 **Detection and tracking.** RF-DETR Medium finds vehicles. ByteTrack gives each one a local ID. YOLO26n searches each vehicle crop, and MobileNetV3-Small scores the proposed plate regions.
 
@@ -65,21 +58,21 @@ The output MP4 preserves the source frame rate and contains no audio. The CSV re
 
 ## Evaluation
 
-<p align="center"><img src="https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/protocol.svg" width="100%" alt="Separate protocols for grouped plate crops, fixed proposal replays and visual inspection."></p>
+![Separate protocols for grouped plate crops, fixed proposal replays and visual inspection.](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/protocol.svg)
 
 ### Verifier selection
 
-<p align="center"><img src="https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/model_comparison.svg" width="100%" alt="Positive crops kept before and after calibration. Pilot 96 to 147, expanded 128 to 126, scale 125 to 142."></p>
+![Positive crops kept before and after calibration. Pilot 96 to 147, expanded 128 to 126, scale 125 to 142.](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/model_comparison.svg)
 
 At its calibrated cutoff the pilot retained five more positive crops than V5. It also accepted 5,151 observations on the replay, compared with 3,310 for V5. The two measurements answer different questions.
 
-<p align="center"><img src="https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/threshold_tradeoff.svg" width="100%" alt="Replay observations accepted before and after calibration for the pilot, expanded and scale verifiers."></p>
+![Replay observations accepted before and after calibration for the pilot, expanded and scale verifiers.](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/threshold_tradeoff.svg)
 
 **What 93.4% means.** The frozen verifier kept 142 of 152 known plate crops at a cutoff of 0.1380. The test contains only positives. It cannot establish false-positive rate, full-pipeline recall or OCR accuracy. Replay counts include repeated observations of the same vehicle.
 
 ### Temporal recovery
 
-<p align="center"><img src="https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/recovery.svg" width="100%" alt="Decision flips fell from 54 to 44 on the development clip and from 48 to 36 on the highway. Street stayed at zero."></p>
+![Decision flips fell from 54 to 44 on the development clip and from 48 to 36 on the highway. Street stayed at zero.](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/recovery.svg)
 
 A decision flip occurs when the same track changes between keep and reject in adjacent frames with proposals. Fewer flips can make the overlay steadier. A persistent incorrect prediction can also be steady. [Full evaluation tables and definitions](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/evaluation/README.md)
 
@@ -96,13 +89,13 @@ The public image includes seven inference assets. The V4 detector uses the metad
 
 ## Performance
 
-<p align="center"><img src="https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/performance.svg" width="100%" alt="35,964 frames in 1 hour 45 minutes 16 seconds with two Tesla T4 workers, including rendering."></p>
+![35,964 frames in 1 hour 45 minutes 16 seconds with two Tesla T4 workers, including rendering.](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/performance.svg)
 
 The 4K benchmark processed ten one-minute segments in parallel across two T4s. The video plays at normal speed, while processing ran at about 5.7 fps combined. The Kaggle renderer used NVENC. The packaged CLI processes one input per invocation with libx264. Its timing and overlays can differ.
 
 ## CI/CD
 
-<p align="center"><img src="https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/cicd.svg" width="100%" alt="GitHub Actions verifies the image, tests and CLI. Version tags publish a versioned Docker image."></p>
+![GitHub Actions verifies the image, tests and CLI. Version tags publish a versioned Docker image.](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/cicd.svg)
 
 The [workflow](https://github.com/bmaged23/TrafficVision-AI/blob/master/.github/workflows/trafficvision.yml) verifies model hashes, runs the test suite and documentation checks offline, then exercises the packaged command. A successful version tag such as `v5.0.2` publishes that specific tag. A branch push leaves Docker tags unchanged.
 
