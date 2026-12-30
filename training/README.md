@@ -1,15 +1,33 @@
-# Training and evaluating the four V5 components
+# Training
 
-**[Training recipes](../docs/fine-tuning/README.md)** · [Dataset sources](#dataset-sources) · [Why we chose these models](../docs/evaluation/README.md#model-selection)
+[Dataset sources](#dataset-sources) · [Vehicle detection](#vehicle-detection) · [Plate proposals](#plate-proposals) · [Verification](#verification) · [OCR](#ocr) · [Detailed recipes](../docs/fine-tuning/README.md)
+
+**Looking for results?** The [evaluation guide](../evaluation/README.md) compares the candidates within each experiment and explains which weights shipped.
+
+## Training history
+
+This inventory separates models we fitted from off-the-shelf baselines. Only the four bold components run in V5. Historical runs are listed even when their intermediate weights or original launchers are unavailable.
+
+| Stage | Run | Training data and recipe |
+| --- | --- | --- |
+| Vehicle pilot | YOLO11n and YOLO26n | BDD100K mirror pilot, 2,000 training and 500 validation images. SGD, 640 px, batch 4, seed 42, patience 10. The runs lasted 36 and 50 epochs respectively. |
+| Vehicle selection | YOLO26m and RF-DETR Medium | Same class-balanced list of 12,000 examples per epoch, 960 px, eight epochs each. Both were fine-tuned. |
+| Vehicle production | **RF-DETR Medium** | Separate full run from COCO initialization. 74,480 training examples per epoch, 960 px, four epochs on two T4s. Select EMA weights by validation. |
+| Plate baseline | Still-image YOLO26n | About 20,900 images across five sources, 640 px. This model also supplied the initialization for one crop run. |
+| Plate crop selection | YOLO26n from COCO, YOLO26s from COCO, YOLO26n from the still-image model | Three eight-epoch runs at 640 px and batch 32 on the same prepared vehicle crops. The preparation report records 24,414 positive crops. |
+| Plate production | **YOLO26n V4** | Start from the plate-initialized nano crop run. Add 5,345 degraded views to 26,725 images. AdamW, initial LR 0.0003, batch 32, maximum 12 epochs, seed 42. |
+| Later detector experiment | V4 plus reviewed negatives | The recorded job starts from V4 and adds ten variants per reviewed negative. AdamW, LR 0.0001, up to eight epochs on two GPUs, seed 741. |
+| Verifier pilots | MobileNetV3-Small pilot and expanded | First fit on reviewed crops with a frozen ImageNet backbone, ten epochs and batch 8. The next checkpoint used the expanded reviewed set. |
+| Verifier refinement | Scale, hard negatives, **vertical negatives** | Fit a binary head over frozen features. Scale adds weak positives and negatives. Hard adds difficult regions. Vertical adds annotated grille slots. The [recipe](../docs/fine-tuning/README.md#reproduce-the-vertical-experiment) records sample weights and the 50-update schedule. |
+| Auxiliary verifier | V6 small-box head | Reuse frozen V5 features. Train a separate head on 22,728 views of 2,841 sources at widths 8–15 and 16–25 px. AdamW, LR 0.008, 80 updates, seed 601. Guarding and duplicate suppression are inference rules. |
+| OCR pilot | Local CCT-XS fine-tune | Source-grouped character crops from [License Plate Characters v6](https://universe.roboflow.com/cardetection-avras/license-plate-characters-rkzpx/dataset/6), pretrained initialization, batch 16, LR 0.00005 and a 20-epoch limit in the local run. |
+| OCR production | CCT-S epoch three and **CCT-S 70/30 blend** | Real, CCPD and synthetic crops, LR 0.0001, three epochs. Blend 70% adapted EMA weights with 30% original CCT-S weights. Blending requires no additional training. |
+
+## Reproduce the training runs
 
 Run modules from the repository root in an isolated environment after [installing the project](../README.md#develop-and-reproduce) with the inference and training extras. Start with the [runtime versions](../docker/requirements-v5.txt) and a compatible PyTorch build. Add `pycocotools` for vehicle metrics and `fast-plate-ocr[train]==1.1.0` for OCR. The inference container does not include this workspace.
 
-| Stage | Implementation | Evidence |
-| --- | --- | --- |
-| Vehicle detection | [RF-DETR training and three-model scorer](vehicle_detection/workflow.py), reconstructed from the run settings | [Vehicle test](../docs/evaluation/README.md#model-selection) |
-| Plate proposals | [Original V4 job](plate_detection/train.py), adapted for extracted files and a configurable output directory | [Matched crop test](../release/huggingface/cards/yolo26n-plate-detection.md) |
-| Verification | [Original vertical experiment](../training/plate_verification/train_vertical.py) and [calibration](../evaluation/benchmarks/calibrate.py) | [Retention and replay](../docs/evaluation/README.md) |
-| OCR | [Original synthetic generator](plate_recognition/generate.py) and [reconstructed CCT-S training, blending and scoring](plate_recognition/workflow.py) | [External and local tests](../docs/model-cards/plate-ocr-cct-s.md) |
+The vehicle and OCR launchers reconstruct the recorded production settings. The V4 job is adapted to extracted data. The vertical verifier and synthetic generator come from the original experiments. Historical pilot runs above share the same task but may require different source data and software versions.
 
 ## Dataset sources
 
@@ -25,16 +43,11 @@ These are source catalogs. The private split manifests, crops, intermediate weig
 
 ## Vehicle detection
 
-Prepare RF-DETR COCO directories `train`, `valid` and `test` with `_annotations.coco.json` in each. Use bicycle, car, motorcycle, bus and truck in that order. Select the EMA checkpoint on validation. Set `BEST` to its path. Run each scorer on the same test directory.
+Prepare RF-DETR COCO directories `train`, `valid` and `test` with `_annotations.coco.json` in each. Use bicycle, car, motorcycle, bus and truck in that order. Select the EMA checkpoint on validation.
 
 ```bash
 python -m training.vehicle_detection.workflow train data/vehicles --output runs/vehicles
-python -m training.vehicle_detection.workflow evaluate data/vehicles/test --model yolo
-python -m training.vehicle_detection.workflow evaluate data/vehicles/test --model base
-python -m training.vehicle_detection.workflow evaluate data/vehicles/test --model adapted --weights "$BEST"
 ```
-
-The scorer reports five-class COCO AP, then collapses cars, buses and trucks into one category and counts matches at IoU 0.50 and confidence 0.25. It uses each RF-DETR checkpoint's configured inference resolution. Hardware, batching, preprocessing and library defaults may differ from the original two-T4 job.
 
 ## Plate proposals
 
@@ -52,7 +65,6 @@ Follow the [staging and hard-negative recipe](../docs/fine-tuning/README.md). Th
 
 ```bash
 python -m training.plate_verification.train_vertical --vertical
-python -m evaluation.benchmarks.calibrate --vertical
 ```
 
 Keep the deployed weights separate. Use the [standalone trainer](../training/plate_verification/train.py) for a new labeled CSV without historical caches.
@@ -65,9 +77,6 @@ Supply `models/model.yaml`, `models/plate.yaml` and `models/pretrained.keras` un
 python -m training.plate_recognition.generate --out data/ocr/synthetic --n 300000 --seed 1
 python -m training.plate_recognition.workflow train data/ocr runs/ocr
 python -m training.plate_recognition.workflow blend data/ocr/models/pretrained.keras "$EPOCH3" runs/blend.keras
-for model in data/ocr/models/pretrained.keras "$EPOCH3" runs/blend.keras; do
-  python -m training.plate_recognition.workflow evaluate "$model" data/ocr/models/plate.yaml data/ocr/test.csv
-done
 ```
 
-Set `EPOCH3` to the third-epoch EMA model. Use identical architectures, alphabet order and tensor ordering. The launcher uses batch 16 and seed 42 as reproduction defaults. The scorer compares complete strings per crop without merging visually similar characters. Repeat on each external set separately. The [training guide](../docs/fine-tuning/README.md) describes the historical configuration.
+Set `EPOCH3` to the third-epoch EMA model. Use identical architectures, alphabet order and tensor ordering. The launcher uses batch 16 and seed 42 as reproduction defaults. The [training guide](../docs/fine-tuning/README.md) describes the historical configuration.

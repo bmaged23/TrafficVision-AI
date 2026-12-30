@@ -2,19 +2,7 @@
 
 [Model-specific code and datasets](../../training/README.md) · [Model selection and results](../evaluation/README.md#model-selection)
 
-| Component | How we trained it | Why it was selected |
-| --- | --- | --- |
-| RF-DETR Medium | Four epochs at 960 px on a balanced five-class mix. We selected the EMA checkpoint on validation. | Vehicle recall rose from 72% to 85%, with more false alarms and longer inference time. |
-| YOLO26n V4 | We continued from the first plate checkpoint and added 5,345 degraded copies to the training split. | The matched crop test gained 2.55 points of mAP50–95. |
-| MobileNetV3-Small | We froze the backbone and trained the head with reviewed crops and weighted negatives, including vertical grilles. | The vertical model accepted fewer repeated video proposals while retaining 142 of 152 positive test crops. |
-| CCT-S | We combined 70% epoch-three weights with 30% original weights after training on real and synthetic crops. | Exact local accuracy improved from 76.1% to 80.1%. Three external sets regressed. |
-
-
-[Code, dataset links and reproduction steps](../../training/README.md)
-
-V5 adds a binary MobileNetV3-small verifier to the existing vehicle detection, V4 plate proposals and OCR stack. Its training unit is a plate candidate crop. The frozen vertical model uses an ImageNet-pretrained feature extractor and a two-class linear head. Its runtime cutoff was selected on grouped US development crops after training. See [evaluation](../evaluation/README.md) for the held-out retention comparison.
-
-[Start with your own data](#reproduction-scope) · [Detector training](#4-train-a-candidate-plate-detector) · [Calibration](#5-fit-and-calibrate-the-verifier) · [OCR adaptation](#6-adapt-the-ocr-reader)
+See the [training history](../../training/README.md#training-history) for every documented candidate and its settings. This page covers data preparation and training procedures. The [evaluation guide](../../evaluation/README.md) covers scoring, thresholds and model selection.
 
 ## Train a reviewed-crop verifier
 

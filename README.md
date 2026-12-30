@@ -18,7 +18,9 @@
 
 </div>
 
-**[Training recipes](docs/fine-tuning/README.md) · [Datasets and training code](training/README.md) · [Evaluation results](docs/evaluation/README.md) · [Why these four models?](docs/evaluation/README.md#model-selection)**
+**[Training](training/README.md)** · [Training history](training/README.md#training-history) · [Datasets](training/README.md#dataset-sources)
+
+**[Evaluation](evaluation/README.md)** · [Fine-tuned model comparisons](evaluation/README.md#vehicle-detection) · [Final benchmarks](docs/evaluation/README.md)
 
 [GitHub releases](https://github.com/bmaged23/TrafficVision-AI/releases) · [GitHub Packages](https://github.com/bmaged23/TrafficVision-AI/pkgs/container/trafficvision-ai) · [Docker Hub](https://hub.docker.com/r/bmaged23/trafficvision)
 
@@ -100,7 +102,7 @@ These defaults apply to the shipped V5 command. Each confidence score belongs to
 
 ## Training
 
-[Training and evaluation code](training/README.md) · [Dataset names and sources](training/README.md#dataset-sources) · [Model selection tables](docs/evaluation/README.md#model-selection)
+[All training runs](training/README.md#training-history) · [Dataset sources](training/README.md#dataset-sources) · [Recipes and settings](docs/fine-tuning/README.md)
 
 The four components were trained separately. The plate detector learns **where** to look. The verifier learns **which crops** resemble a real plate, including difficult negatives such as empty mounts and vertical grilles.
 
@@ -117,7 +119,18 @@ Keep related images and plate identities in the same split. Select settings on d
 
 ## Evaluation
 
-[Why we selected each model](docs/evaluation/README.md#model-selection) · [Protocols and results](docs/evaluation/README.md) · [Scoring code](evaluation/README.md)
+[All model comparisons](evaluation/README.md) · [Test protocols](docs/evaluation/README.md) · [Run the scorers](evaluation/README.md#run-the-scorers)
+
+### How we selected the models
+
+| Decision | Matched evidence | Why it mattered |
+| --- | --- | --- |
+| [RF-DETR Medium over YOLO26m](evaluation/README.md#vehicle-detection) | **59.0% vs 47.8%** merged vehicle validation mAP50–95 after fine-tuning both | Better coverage before the plate search |
+| [YOLO26n over YOLO26s for further training](evaluation/README.md#plate-detection) | **73% vs 70%** tiny-plate recall and **12.6 vs 14.9 ms** per image | The nano model gave up 0.1 point of overall AP for better tiny-plate recall and lower latency |
+| [Vertical over hard-negative verifier](evaluation/README.md#plate-verification) | **2 vs 15** false accepts on 25 grille crops | Retained 142 vs 141 of 152 positive crops |
+| [Blended CCT-S over original CCT-S](evaluation/README.md#ocr) | **80.1% vs 76.1%** local exact match | Better local reading accuracy, with regressions on three external sets |
+
+The selection runs and the final evaluation below use different checkpoints or splits. In particular, both vehicle candidates above were fine-tuned. The following table compares the full RF-DETR run with its original COCO weights.
 
 ### Baseline and adapted models
 
@@ -225,7 +238,7 @@ The call returns the absolute output path and refuses to overwrite an existing d
 | --- | --- |
 | [src/trafficvision/](src/trafficvision/) | Runtime package, CLI, Python API and video pipeline |
 | [datasets/](datasets/README.md) | Split manifests, crop preparation and hard-negative mining |
-| [training/](training/README.md) | Four component recipes and synthetic OCR generation |
+| [training/](training/README.md) | Training history, datasets, settings and reproduction commands |
 | [evaluation/](evaluation/README.md) | Metrics, benchmarks, comparisons and review reports |
 | [configs/](configs/) | Inference defaults and evaluation protocols |
 | [tests/](tests/) | Unit, integration and V5 regression checks |

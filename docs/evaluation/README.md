@@ -4,7 +4,11 @@
 
 ## Model selection
 
-The following tables summarize recorded runs. The [training code and dataset guide](../../training/README.md) distinguishes recovered jobs from reconstructed launchers. Compare rows within a test set. AP averages precision over recall across IoU thresholds 0.50 through 0.95. A fixed operating point answers a different question about misses and false alarms.
+**[Compare all recorded candidates](../../evaluation/README.md)** · [Vehicle pilots](../../evaluation/README.md#vehicle-detection) · [Crop models](../../evaluation/README.md#plate-detection) · [Verifier and V6](../../evaluation/README.md#plate-verification) · [OCR experiments](../../evaluation/README.md#ocr)
+
+The fine-tuned RF-DETR Medium beat fine-tuned YOLO26m on merged validation mAP50–95, 59.0% to 47.8%. The following test compares the final full-data model with **pretrained** baselines.
+
+The following tables summarize recorded runs. The [training guide](../../training/README.md) distinguishes recovered jobs from reconstructed launchers. Compare rows within a test set. AP averages precision over recall across IoU thresholds 0.50 through 0.95. A fixed operating point answers a different question about misses and false alarms.
 
 ### Vehicle detector · 7,114 test images
 
@@ -54,8 +58,8 @@ The calibration script splits 222 annotated US plate crops by normalized plate i
 | Pilot | 0.3904 | 147/152 | 5,151 |
 | Expanded | 0.5000 | 128/152 | 3,025 |
 | Expanded | 0.5238 | 126/152 | 2,997 |
-| Scale, frozen vertical checkpoint | 0.5000 | 125/152 | 2,948 |
-| Scale, frozen vertical checkpoint | 0.1380 | 142/152 (93.4%) | 3,310 |
+| Vertical checkpoint | 0.5000 | 125/152 | 2,948 |
+| Vertical checkpoint | 0.1380 | 142/152 (93.4%) | 3,310 |
 
 The exact selected cutoff is 0.13802316784858704. This test measures retention of supplied plate crops. The positive-only set cannot estimate false acceptance, and the video count includes repeat observations of the same vehicle. The separate 14-crop pilot validation accepted all seven plates and rejected five of seven nonplates at the 0.5 cutoff. See the [frozen baseline manifest](../v5-baseline.json) and [calibration procedure](../../evaluation/benchmarks/calibrate.py).
 

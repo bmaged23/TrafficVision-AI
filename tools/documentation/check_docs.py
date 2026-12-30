@@ -12,6 +12,7 @@ pages = [
         for folder in ("training", "evaluation", "datasets", "experiments")
     ),
     root / "README.md",
+    root / "evaluation/plate-benchmarks.md",
     root / "tools/README.md",
     root / "docker/README.md",
     *root.glob("docs/**/README.md"),

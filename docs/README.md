@@ -6,8 +6,8 @@
 | Package the model runtime | [Docker](docker/README.md) |
 | Choose thresholds, model paths and video settings | [Configuration reference](configuration/README.md) |
 | Understand V5 | [Pipeline](pipeline/README.md) |
-| Interpret the results | [Evaluation](evaluation/README.md) |
-| Reproduce training | [Fine-tuning](fine-tuning/README.md) |
+| Interpret the results | [Model comparisons](../evaluation/README.md) · [Test protocols](evaluation/README.md) |
+| Reproduce training | [Training history](../training/README.md) · [Fine-tuning](fine-tuning/README.md) |
 | Create a demo | [Edit plan](demo/README.md) |
 | Prepare a release | [Checklist](../release/README.md) |
 

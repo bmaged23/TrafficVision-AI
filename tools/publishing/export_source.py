@@ -42,6 +42,7 @@ PATTERNS = [
     "evaluation/reports/pilot.html",
     "tools/README.md",
     "evaluation/README.md",
+    "evaluation/plate-benchmarks.md",
     "datasets/README.md",
     "experiments/README.md",
     *(
