@@ -2,9 +2,11 @@
 
 **Track vehicles through traffic, find their plates and combine readings across frames.**
 
-| [![GitHub](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/github.svg)](https://github.com/bmaged23/TrafficVision-AI) | [![bola23/trafficvision-vehicle-rfdetr-medium](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/trafficvision-vehicle-rfdetr-medium.svg)](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium) | [![bola23/yolo26n-plate-detection](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/yolo26n-plate-detection.svg)](https://huggingface.co/bola23/yolo26n-plate-detection) |
-| :---: | :---: | :---: |
-| [![Docker Hub](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/docker.svg)](https://hub.docker.com/r/bmaged23/trafficvision) | [![bola23/mobilenetv3-small-plate-verification](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/mobilenetv3-small-plate-verification.svg)](https://huggingface.co/bola23/mobilenetv3-small-plate-verification) | [![bola23/trafficvision-plate-ocr-cct-s](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/trafficvision-plate-ocr-cct-s.svg)](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s) |
+[![GitHub](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/github.svg)](https://github.com/bmaged23/TrafficVision-AI)
+
+| [![bola23/trafficvision-vehicle-rfdetr-medium](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/trafficvision-vehicle-rfdetr-medium.svg)](https://huggingface.co/bola23/trafficvision-vehicle-rfdetr-medium) | [![bola23/yolo26n-plate-detection](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/yolo26n-plate-detection.svg)](https://huggingface.co/bola23/yolo26n-plate-detection) |
+| :---: | :---: |
+| [![bola23/mobilenetv3-small-plate-verification](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/mobilenetv3-small-plate-verification.svg)](https://huggingface.co/bola23/mobilenetv3-small-plate-verification) | [![bola23/trafficvision-plate-ocr-cct-s](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docker/badges/trafficvision-plate-ocr-cct-s.svg)](https://huggingface.co/bola23/trafficvision-plate-ocr-cct-s) |
 
 [GitHub repository](https://github.com/bmaged23/TrafficVision-AI) · [Docker image](https://hub.docker.com/r/bmaged23/trafficvision) · [Version tags](https://hub.docker.com/r/bmaged23/trafficvision/tags) · [API](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/api/README.md) · [V5 bundle](https://huggingface.co/bola23/trafficvision-plate-v5) · [CI checks](https://github.com/bmaged23/TrafficVision-AI/actions)
 
