@@ -2754,7 +2754,7 @@ wheels = [
 
 [[package]]
 name = "trafficvision-ai"
-version = "5.0.0"
+version = "5.0.2"
 source = { editable = "." }
 dependencies = [
     { name = "pillow" },

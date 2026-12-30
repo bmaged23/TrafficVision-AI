@@ -1,5 +1,14 @@
 # V5 release checklist
 
+[GitHub releases](https://github.com/bmaged23/TrafficVision-AI/releases) · [GitHub Packages](https://github.com/bmaged23/TrafficVision-AI/pkgs/container/trafficvision-ai) · [Docker Hub](https://hub.docker.com/r/bmaged23/trafficvision/tags)
+
+The tag workflow tests the checkout, then builds one versioned image for both registries. The GitHub package uses the workflow token and the Docker Hub mirror uses a separate repository secret. A release tag leaves the existing `v5` alias unchanged.
+
+```bash
+docker pull ghcr.io/bmaged23/trafficvision-ai:v5.0.2
+docker pull bmaged23/trafficvision:v5.0.2
+```
+
 The [manifest](v5-manifest.json) is the source of truth for V5. It pins the inference code, runtime settings and seven local asset files. The two evaluation CSV hashes are optional for inference. API and documentation changes do not change the frozen decision policy.
 
 ## Verify the checkout

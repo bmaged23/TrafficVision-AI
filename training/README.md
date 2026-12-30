@@ -1,5 +1,7 @@
 # Training and evaluating the four V5 components
 
+**[Training recipes](../docs/fine-tuning/README.md)** · [Dataset sources](#dataset-sources) · [Why we chose these models](../docs/evaluation/README.md#model-selection)
+
 Run modules from the repository root in an isolated environment after [installing the project](../README.md#develop-and-reproduce) with the inference and training extras. Start with the [runtime versions](../docker/requirements-v5.txt) and a compatible PyTorch build. Add `pycocotools` for vehicle metrics and `fast-plate-ocr[train]==1.1.0` for OCR. The inference container does not include this workspace.
 
 | Stage | Implementation | Evidence |

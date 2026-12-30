@@ -1,5 +1,46 @@
 # Evaluation
 
+[Training guide](../fine-tuning/README.md) · [Evaluation code](../../evaluation/README.md) · [Verifier calibration](#frozen-v5-verifier-calibration) · [Temporal recovery](#temporal-recovery-replay)
+
+## Model selection
+
+The following tables summarize recorded runs. The [training code and dataset guide](../../training/README.md) distinguishes recovered jobs from reconstructed launchers. Compare rows within a test set. AP averages precision over recall across IoU thresholds 0.50 through 0.95. A fixed operating point answers a different question about misses and false alarms.
+
+### Vehicle detector · 7,114 test images
+
+| Model | Five-class mAP50–95 | Merged vehicle recall | False alarms | T4 ms/image |
+| --- | ---: | ---: | ---: | ---: |
+| YOLO26m COCO | 36.0% | 61.6% | 6,390 | 19.6 |
+| RF-DETR Medium COCO | 55.3% | 72.0% | 15,552 | 52.7 |
+| **RF-DETR Medium adapted** | **62.7%** | **85.0%** | 18,197 | 118.4 |
+
+Cars, buses and trucks were merged for recall and false alarms at confidence 0.25 and IoU 0.50. Latency is batch one. We prioritized coverage because a missed vehicle gets no plate search. Adaptation gained 13 recall points over base RF-DETR while adding 2,645 false alarms. YOLO26m was faster. See [class results and threshold sensitivity](../model-cards/vehicle-rfdetr-medium.md).
+
+### Plate detector · 3,573 crops
+
+| YOLO26n | Precision | Recall | mAP50 | mAP50–95 |
+| --- | ---: | ---: | ---: | ---: |
+| Round-one plate checkpoint | 97.66% | 95.29% | 97.87% | 74.26% |
+| **V4** | **98.10%** | **97.17%** | **98.63%** | **76.81%** |
+
+V4 improved recall and localization together. The starting weights already recognized plates. No vanilla COCO plate score was recorded. These detector summaries do not measure V5 after verification.
+
+### Verification · shared proposals
+
+See the [verifier operating points](../../release/huggingface/cards/mobilenetv3-small-plate-verification.md). ImageNet MobileNetV3 has no plate accept/reject head, so the first trained pilot supplies the task baseline. Vertical negatives reduced accepted replay observations from 5,151 to 3,310 while retaining 142 rather than 147 of 152 positive crops. We accepted this tradeoff to reduce repeated proposals. The difference of 1,841 observations cannot be counted as confirmed false positives.
+
+### OCR · exact full-string matches
+
+| Split | Original CCT-S | Deployed 70/30 blend |
+| --- | ---: | ---: |
+| Real validation · 680 | 64.9% | 81.8% |
+| Test · 841 crops from 270 identities | 76.1% | 80.1% |
+| Turkish · 249 | 86.7% | 84.3% |
+| OpenALPR EU · 108 | 93.5% | 93.5% |
+| OpenALPR BR · 114 | 98.2% | 97.4% |
+| OpenALPR US · 222 | 89.2% | 86.9% |
+
+The blend gained four points on the local crop test. It lost accuracy on three external sets. Keep the original as a comparison for new regions. A matched score for the unblended epoch-three model is unavailable here, so these rows establish the difference from the original only.
 
 ![Evaluation protocol](../assets/protocol.svg)
 
@@ -119,7 +160,7 @@ The retired YOLO26n checkpoint was trained on about 20,900 images from LPR, UC3M
 
 At 640 px, validation mAP50 was 96.1% and mAP50–95 was 72.3%. At 960 px, mAP50–95 fell to 70.2%. Raising confidence from 0.20 to 0.40 removed 182 false detections but missed 66 additional plates.
 
-V5 uses the [V4 vehicle-crop detector](../../release/huggingface/cards/yolo26n-plate-detection.md). It was evaluated on vehicle crops like those used at inference. The historical still-image scores and V4 crop scores come from different test sets, so their difference cannot measure improvement. The matched V4 comparison is below.
+V5 uses the [V4 vehicle-crop detector](../../release/huggingface/cards/yolo26n-plate-detection.md). It was evaluated on vehicle crops like those used at inference. The historical still-image scores and V4 crop scores come from different test sets, so their difference cannot measure improvement. See the [matched V4 comparison](#model-selection).
 
 ## Component evidence
 
@@ -131,43 +172,3 @@ V5 uses the [V4 vehicle-crop detector](../../release/huggingface/cards/yolo26n-p
 | OCR | 841 crops from 270 distinct plates. Strict per-crop accuracy improved on this set and fell on several external collections. | [CCT-S test and external-set results](../model-cards/plate-ocr-cct-s.md) |
 
 [Training recipes](../fine-tuning/README.md) · [Runtime defaults](../configuration/README.md) · [Return to project](../../README.md)
-
-## Model selection
-
-The following tables summarize recorded runs. The [training code and dataset guide](../../training/README.md) distinguishes recovered jobs from reconstructed launchers. Compare rows within a test set. AP averages precision over recall across IoU thresholds 0.50 through 0.95. A fixed operating point answers a different question about misses and false alarms.
-
-### Vehicle detector · 7,114 test images
-
-| Model | Five-class mAP50–95 | Merged vehicle recall | False alarms | T4 ms/image |
-| --- | ---: | ---: | ---: | ---: |
-| YOLO26m COCO | 36.0% | 61.6% | 6,390 | 19.6 |
-| RF-DETR Medium COCO | 55.3% | 72.0% | 15,552 | 52.7 |
-| **RF-DETR Medium adapted** | **62.7%** | **85.0%** | 18,197 | 118.4 |
-
-Cars, buses and trucks were merged for recall and false alarms at confidence 0.25 and IoU 0.50. Latency is batch one. We prioritized coverage because a missed vehicle gets no plate search. Adaptation gained 13 recall points over base RF-DETR while adding 2,645 false alarms. YOLO26m was faster. See [class results and threshold sensitivity](../model-cards/vehicle-rfdetr-medium.md).
-
-### Plate detector · 3,573 crops
-
-| YOLO26n | Precision | Recall | mAP50 | mAP50–95 |
-| --- | ---: | ---: | ---: | ---: |
-| Round-one plate checkpoint | 97.66% | 95.29% | 97.87% | 74.26% |
-| **V4** | **98.10%** | **97.17%** | **98.63%** | **76.81%** |
-
-V4 improved recall and localization together. The starting weights already recognized plates. No vanilla COCO plate score was recorded. These detector summaries do not measure V5 after verification.
-
-### Verification · shared proposals
-
-See the [verifier operating points](../../release/huggingface/cards/mobilenetv3-small-plate-verification.md). ImageNet MobileNetV3 has no plate accept/reject head, so the first trained pilot supplies the task baseline. Vertical negatives reduced accepted replay observations from 5,151 to 3,310 while retaining 142 rather than 147 of 152 positive crops. We accepted this tradeoff to reduce repeated proposals. The difference of 1,841 observations cannot be counted as confirmed false positives.
-
-### OCR · exact full-string matches
-
-| Split | Original CCT-S | Deployed 70/30 blend |
-| --- | ---: | ---: |
-| Real validation · 680 | 64.9% | 81.8% |
-| Test · 841 crops from 270 identities | 76.1% | 80.1% |
-| Turkish · 249 | 86.7% | 84.3% |
-| OpenALPR EU · 108 | 93.5% | 93.5% |
-| OpenALPR BR · 114 | 98.2% | 97.4% |
-| OpenALPR US · 222 | 89.2% | 86.9% |
-
-The blend gained four points on the local crop test. It lost accuracy on three external sets. Keep the original as a comparison for new regions. A matched score for the unblended epoch-three model is unavailable here, so these rows establish the difference from the original only.

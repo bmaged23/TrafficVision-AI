@@ -1,4 +1,6 @@
-# Evaluation code
+# Evaluation and model selection
+
+**[Read the model comparisons and selection decisions](../docs/evaluation/README.md#model-selection)** · [Training recipes](../docs/fine-tuning/README.md)
 
 Start with the [recorded results and protocols](../docs/evaluation/README.md). Run modules from the repository root in the [development environment](../README.md#develop-and-reproduce).
 

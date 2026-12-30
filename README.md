@@ -18,6 +18,10 @@
 
 </div>
 
+**[Training recipes](docs/fine-tuning/README.md) · [Datasets and training code](training/README.md) · [Evaluation results](docs/evaluation/README.md) · [Why these four models?](docs/evaluation/README.md#model-selection)**
+
+[GitHub releases](https://github.com/bmaged23/TrafficVision-AI/releases) · [GitHub Packages](https://github.com/bmaged23/TrafficVision-AI/pkgs/container/trafficvision-ai) · [Docker Hub](https://hub.docker.com/r/bmaged23/trafficvision)
+
 ## Project overview
 
 TrafficVision AI turns recorded road footage into an annotated video and an optional CSV of plate observations. You can follow each vehicle through a scene, see which plate belongs to its track and inspect the readings behind the displayed text. Tracking IDs are local to the clip.
@@ -112,6 +116,8 @@ Keep related images and plate identities in the same split. Select settings on d
 [Training guide · data layout, crop generation, training commands and calibration →](docs/fine-tuning/README.md)
 
 ## Evaluation
+
+[Why we selected each model](docs/evaluation/README.md#model-selection) · [Protocols and results](docs/evaluation/README.md) · [Scoring code](evaluation/README.md)
 
 ### Baseline and adapted models
 
@@ -252,7 +258,7 @@ The [public manifest](release/v5-public.json) records the packaged checkpoints. 
 
 <p align="center"><img src="docs/assets/cicd.svg" width="100%" alt="GitHub Actions verifies the image, tests and CLI. Version tags publish a versioned Docker image."></p>
 
-The [workflow](.github/workflows/trafficvision.yml) verifies model hashes, runs the test suite and documentation checks offline, then exercises the packaged command. A successful version tag such as `v5.0.2` publishes that specific tag. A branch push leaves Docker tags unchanged.
+The [workflow](.github/workflows/trafficvision.yml) verifies model hashes, runs the test suite and documentation checks offline, then exercises the packaged command. A successful version tag such as `v5.0.2` publishes that specific tag to GitHub Container Registry and Docker Hub. A branch push leaves Docker tags unchanged.
 
 ## License and attribution
 
