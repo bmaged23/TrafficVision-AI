@@ -18,12 +18,6 @@
 
 </div>
 
-**[Training](training/README.md)** · [Training history](training/README.md#training-history) · [Datasets](training/README.md#dataset-sources)
-
-**[Evaluation](evaluation/README.md)** · [Fine-tuned model comparisons](evaluation/README.md#vehicle-detection) · [Final benchmarks](docs/evaluation/README.md)
-
-[GitHub releases](https://github.com/bmaged23/TrafficVision-AI/releases) · [GitHub Packages](https://github.com/bmaged23/TrafficVision-AI/pkgs/container/trafficvision-ai) · [Docker Hub](https://hub.docker.com/r/bmaged23/trafficvision)
-
 ## Project overview
 
 TrafficVision AI turns recorded road footage into an annotated video and an optional CSV of plate observations. You can follow each vehicle through a scene, see which plate belongs to its track and inspect the readings behind the displayed text. Tracking IDs are local to the clip.
@@ -102,8 +96,6 @@ These defaults apply to the shipped V5 command. Each confidence score belongs to
 
 ## Training
 
-[All training runs](training/README.md#training-history) · [Dataset sources](training/README.md#dataset-sources) · [Recipes and settings](docs/fine-tuning/README.md)
-
 The four components were trained separately. The plate detector learns **where** to look. The verifier learns **which crops** resemble a real plate, including difficult negatives such as empty mounts and vertical grilles.
 
 | Component | Training input | Key settings |
@@ -115,11 +107,9 @@ The four components were trained separately. The plate detector learns **where**
 
 Keep related images and plate identities in the same split. Select settings on development data and reserve independent labels for final comparisons. The repository includes training tools and model cards. The original private datasets are separate.
 
-[Training guide · data layout, crop generation, training commands and calibration →](docs/fine-tuning/README.md)
+[Training guide](training/README.md) · [Training history](training/README.md#training-history) · [Datasets](training/README.md#dataset-sources) · [Fine-tuning recipes](docs/fine-tuning/README.md)
 
 ## Evaluation
-
-[All model comparisons](evaluation/README.md) · [Test protocols](docs/evaluation/README.md) · [Run the scorers](evaluation/README.md#run-the-scorers)
 
 ### How we selected the models
 
@@ -145,8 +135,6 @@ The selection runs and the final evaluation below use different checkpoints or s
 
 **Calibration is a separate comparison.** Lowering the same V5 verifier’s cutoff from 0.50 to 0.1380 kept 142 instead of 125 positives. These counts do not measure false positives or end-to-end accuracy.
 
-[Evaluation guide · test protocols, calibration tables and a runnable scoring example →](docs/evaluation/README.md)
-
 <p align="center"><img src="docs/assets/protocol.svg" width="100%" alt="Separate protocols for grouped plate crops, fixed proposal replays and visual inspection."></p>
 
 ### Verifier selection
@@ -163,7 +151,9 @@ At its calibrated cutoff the pilot retained five more positive crops than V5. It
 
 <p align="center"><img src="docs/assets/recovery.svg" width="100%" alt="Decision flips fell from 54 to 44 on the development clip and from 48 to 36 on the highway. Street stayed at zero."></p>
 
-A decision flip occurs when the same track changes between keep and reject in adjacent frames with proposals. Fewer flips can make the overlay steadier. A persistent incorrect prediction can also be steady. [Full evaluation tables and definitions](docs/evaluation/README.md)
+A decision flip occurs when the same track changes between keep and reject in adjacent frames with proposals. Fewer flips can make the overlay steadier. A persistent incorrect prediction can also be steady.
+
+[Evaluation guide](evaluation/README.md) · [Fine-tuned model comparisons](evaluation/README.md#vehicle-detection) · [Final benchmarks](docs/evaluation/README.md) · [Run the scorers](evaluation/README.md#run-the-scorers)
 
 ## Performance
 
