@@ -12,7 +12,13 @@
 
 **Three minutes at 1080p30.** Follow each vehicle ID from the box to the plate reading in the right-hand panel. [Open the demo on GitHub](https://github.com/bmaged23/TrafficVision-AI#readme) · [Scene timestamps](https://github.com/bmaged23/TrafficVision-AI/blob/master/docs/demo/README.md)
 
-A grille can look like a plate in a single frame. TrafficVision checks each proposal inside a tracked vehicle, uses nearby frames to recover brief misses and combines OCR readings into one vote per track. It writes an annotated MP4 and, optionally, a CSV of observations.
+## Project overview
+
+TrafficVision AI turns recorded traffic footage into an annotated MP4 and an optional CSV of plate observations. Each vehicle gets a tracking ID for the clip. You can use that ID to follow a vehicle across frames and review the readings behind the plate number shown in the video.
+
+A grille can resemble a plate, and glare can hide a character. V5 searches each vehicle at the original video resolution, checks candidate plates against common lookalikes and uses nearby frames to recover brief gaps. After three nonempty OCR readings, the overlay shows the leading vote for that vehicle. Clearer frames can change the vote.
+
+The Docker image includes all four models and their configuration files. After pulling it, you can process a local video on an NVIDIA GPU with networking disabled. The input footage and results stay on your machine.
 
 ![V5 retained 142 of 152 positive crops. Two T4s processed 35,964 frames at 5.7 fps.](https://raw.githubusercontent.com/bmaged23/TrafficVision-AI/master/docs/assets/at_a_glance.svg)
 
